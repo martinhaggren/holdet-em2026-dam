@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Handbolls-EM 2026 Fantasy</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101b2c;color:#f1f5f9;font:16px system-ui}main{max-width:850px;margin:auto;padding:24px 16px}h1{font-size:clamp(25px,5vw,42px);margin:8px 0}h2{font-size:20px}small,p{color:#aabbd0}section{background:#1b2b40;border-radius:16px;padding:18px;margin:18px 0}.team{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center;padding:15px 0;border-bottom:1px solid #35465a}.team:last-child{border:0}.value{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}.sub{display:block;font-size:12px;color:#aabbd0}.up{color:#80e1ad}.down{color:#ffaaaa}a{color:#a9d8ff}svg{width:100%;height:auto}.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px}button{background:#263e59;color:white;border:0;border-radius:8px;padding:10px}
+</style><main><small>FANTASY • DAMERNAS HANDBOLLS-EM</small><h1>EM-kampen 2026</h1><p id="status">Hämtar statistik…</p><section><h2>Ställningen</h2><div id="ranking"></div></section><section><h2>Utveckling per omgång</h2><div id="chart"></div><div class="legend" id="legend"></div></section><section><h2>Omgångens analys</h2><div id="analysis"></div></section><p>Statistik från Holdet.dk. Uppdateras automatiskt varje timme när datakällan är tillgänglig.</p></main>
+<script type="module">
+const names={7340645:'Snowdropperz',7340648:'HagusBagus',7341080:'PeZa',7341534:'Tova'};
+const colors=['#80e1ad','#f9b76b','#81b7ff','#e3a1ff'];
+const fmt=n=>Number.isFinite(n)?n.toLocaleString('sv-SE'):'–';
+const signed=n=>Number.isFinite(n)?(n>0?'+':'')+fmt(n):'–';
+const el=id=>document.getElementById(id);
+try{
+ const r=await fetch('./data/history.json',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);
+ const d=await r.json();
+ const teams=d.teams.map(t=>({...t,last:t.history.at(-1),name:names[t.id]||String(t.id)})).sort((a,b)=>b.last.assets.value-a.last.assets.value);
+ const age=Date.now()-Date.parse(d.updatedAt);
+ el('status').textContent='Senast verifierad: '+new Date(d.updatedAt).toLocaleString('sv-SE',{timeZone:'Europe/Stockholm'})+(age>7200000?' • Uppdateringen är försenad':'');
+ const leader=teams[0].last.assets.value;
+ for(const [i,t] of teams.entries()){
+ const row=document.createElement('div');row.className='team';
+ row.innerHTML='<strong>'+(i+1)+'</strong><div><a href="https://www.holdet.dk/da/fantasy/womens-euro-handball-2026/handball/fantasyteams/'+t.id+'">'+t.name+'</a><span class="sub">Omgång '+t.last.round+' • '+(i?fmt(leader-t.last.assets.value)+' efter':'Ledare')+'</span></div><div class="value">'+fmt(t.last.assets.value)+'<span class="sub '+(t.last.assets.change>=0?'up':'down')+'">'+signed(t.last.assets.change)+'</span></div>';el('ranking').append(row);
+ }
+ const rounds=[...new Set(teams.flatMap(t=>t.history.map(h=>h.round)))].sort((a,b)=>a-b);
+ const vals=teams.flatMap(t=>t.history.map(h=>h.assets.value));const min=Math.min(...vals),max=Math.max(...vals);const x=r=>58+ (rounds.indexOf(r)/Math.max(1,rounds.length-1))*510;const y=v=>205-(v-min)/Math.max(1,max-min)*170;
+ let svg='<svg viewBox="0 0 600 245" role="img" aria-label="Lagvärde per omgång">';
+ for(let i=0;i<=4;i++){const v=min+(max-min)*i/4;svg+='<path d="M58 '+y(v)+' H568" stroke="#35465a"/><text x="0" y="'+(y(v)+4)+'" fill="#aabbd0" font-size="12">'+(v/1e6).toFixed(2)+'m</text>';}
+ for(const r of rounds)svg+='<text x="'+x(r)+'" y="230" text-anchor="middle" fill="#aabbd0" font-size="12">'+r+'</text>';
+ teams.forEach((t,i)=>{svg+='<polyline fill="none" stroke="'+colors[i]+'" stroke-width="3" points="'+t.history.map(h=>x(h.round)+','+y(h.assets.value)).join(' ')+'"/>';for(const h of t.history)svg+='<circle cx="'+x(h.round)+'" cy="'+y(h.assets.value)+'" r="4" fill="'+colors[i]+'"/>';const l=document.createElement('span');l.style.color=colors[i];l.textContent=t.name;el('legend').append(l);});el('chart').innerHTML=svg+'</svg>';
+ const latest=Math.max(...teams.map(t=>t.last.round));const comparable=teams.filter(t=>t.last.round===latest&&Number.isFinite(t.last.assets.change)).sort((a,b)=>b.last.assets.change-a.last.assets.change);
+ el('analysis').textContent=comparable.length===teams.length?comparable[0].name+' hade störst värdeökning i omgång '+latest+': '+signed(comparable[0].last.assets.change)+'. '+teams[0].name+' leder med '+fmt(leader-teams[1].last.assets.value)+'.':'Lagen har ännu inte jämförbar statistik för senaste omgången.';
+}catch(e){el('status').textContent='Ingen verifierad statistik tillgänglig ännu.';el('ranking').textContent='Inväntar första lyckade uppdateringen.';}
+</script></html>
