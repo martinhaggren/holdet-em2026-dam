@@ -1,0 +1,20 @@
+name: Discover Holdet player data
+on:
+  push:
+    paths: ['.github/workflows/discover-holdet.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          node --input-type=module <<'JS'
+          const base='https://www.holdet.dk/api/fantasy/';
+          const slug='womens-euro-handball-2026';
+          const id=7340645;
+          const paths=['fantasyteams/'+id,'fantasyteams/'+id+'/players','fantasyteams/'+id+'/lineup','fantasyteams/'+id+'/rounds','fantasyteams/'+id+'/transfers','fantasyteams/'+id+'/history/3','cartridges/'+slug,'cartridges/'+slug+'/players','cartridges/'+slug+'/rounds'];
+          function shape(x,depth=0){if(depth>4)return typeof x;if(Array.isArray(x))return x.length?[shape(x[0],depth+1)]:[];if(x&&typeof x==='object')return Object.fromEntries(Object.entries(x).map(([k,v])=>[k,shape(v,depth+1)]));return typeof x;}
+          for(const p of paths){try{const r=await fetch(base+p,{signal:AbortSignal.timeout(15000),headers:{Accept:'application/json'}});console.log(p,r.status);if(r.ok){const d=await r.json();console.log(JSON.stringify(shape(d)));}}catch(e){console.log(String(e));}}
+          JS
