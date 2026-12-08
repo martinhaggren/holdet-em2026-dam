@@ -204,8 +204,15 @@ try{
    const round=Number(select.value), panel=el('highlights');panel.replaceChildren();
    const lists=teams.map(t=>({team:t,players:t.history.find(h=>h.round===round)?.players}));
    const complete=lists.every(x=>x.players?.length);
-   const counts=new Map();
-   if(complete) for(const {players} of lists) for(const id of new Set(players.map(p=>p.id))) counts.set(id,(counts.get(id)||0)+1);
+   const ownership = new Map();
+   if (complete) {
+     for (const {team, players} of lists) {
+       for (const player of players) {
+         if (!ownership.has(player.id)) ownership.set(player.id, {name:player.name, teams:new Set()});
+         ownership.get(player.id).teams.add(team.name);
+       }
+     }
+   }
    const add=(parent,tag,value,cls)=>{const n=document.createElement(tag);n.textContent=value;if(cls)n.className=cls;parent.append(n);return n;};
    for(const {team,players} of lists){
      const card=add(panel,'div','','insight');add(card,'h3',team.name);
@@ -241,15 +248,21 @@ try{
      else add(card,'p','Inget negativt värdetapp');
      if(complete){
        add(card,'h4','Unika spelare');
-       add(card,'p',players.filter(p=>counts.get(p.id)===1).map(p=>p.name).join(', ')||'Inga');
+       add(card,'p',players.filter(p=>ownership.get(p.id).teams.size===1).map(p=>p.name).join(', ')||'Inga');
      }
    }
    const shared=el('shared-players');shared.replaceChildren();
    if(!complete){shared.textContent='Gemensamma och unika spelare kräver statistik för alla fyra lag.';return;}
-   const all=new Map(lists.flatMap(x=>x.players.map(p=>[p.id,p.name])));
+   const common = [...ownership.values()].filter(player => player.teams.size > 1)
+     .sort((a,b) => b.teams.size - a.teams.size);
    add(shared,'h3','Gemensamma spelare');
-   for(const [id,count] of [...counts].sort((a,b)=>b[1]-a[1]))if(count>1)add(shared,'p',all.get(id)+' · '+count+' av '+teams.length+' lag');
-   if(![...counts.values()].some(n=>n>1))add(shared,'p','Inga gemensamma spelare');
+   const teamList = new Intl.ListFormat('sv', {type:'conjunction'});
+   for (const player of common) {
+     const row = add(shared,'p','');
+     add(row,'strong',player.name);
+     row.append(' · ' + teamList.format(player.teams));
+   }
+   if (!common.length) add(shared,'p','Inga gemensamma spelare');
  }
  select.addEventListener('change',showHighlights);showHighlights();
 }catch(e){el('status').textContent='Ingen verifierad statistik tillgänglig ännu.';el('ranking').textContent='Inväntar första lyckade uppdateringen.';}
