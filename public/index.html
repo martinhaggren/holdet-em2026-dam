@@ -21,6 +21,7 @@ main{max-width:1120px;width:100%;min-width:0}section,.scroll,#chart{min-width:0;
 const teamNames={7340645:'Snowdropperz',7340648:'Rutinerede Stenhuggere',7341080:'Team PeZ',7341534:'Triumfsikre Bladsmørere'}; // Verified public Holdet page titles, 2026-12-08
 const names={7340645:'Snowdropperz',7340648:'HagusBagus',7341080:'PeZa',7341534:'Tova'};
 const colors=['#80e1ad','#f9b76b','#81b7ff','#e3a1ff'];
+const playerLabel = player => player.countryCode ? player.name + ' · ' + player.countryCode : player.name;
 const fmt=n=>Number.isFinite(n)?n.toLocaleString('sv-SE'):'–';
 const signed=n=>Number.isFinite(n)?(n>0?'+':'')+fmt(n):'–';
 const el=id=>document.getElementById(id);
@@ -137,7 +138,7 @@ try{
          increase > 0 ? 'up' : '');
      }
    } else card(chase, 'Jämförelse saknas', '', 'Alla lag behöver ett lagvärde från föregående omgång.');
-   const luckyTitle = 'Omgångens lyckodrag';
+   const luckyTitle = 'Omgångens genidrag';
    if (!rows.every(({h}) => h.players?.length && h.players.every(p => Number.isFinite(p.change)))) {
      card(luckyTitle, 'Inväntar spelardata för alla lag', '', '');
      return;
@@ -156,7 +157,7 @@ try{
    }
    const gain = Math.max(...unique.map(x => x.player.change));
    const picks = unique.filter(x => x.player.change === gain);
-   const title = picks.map(({player,owners}) => player.name + ' (' + [...owners][0] + ')').join(', ');
+   const title = picks.map(({player,owners}) => playerLabel(player) + ' (' + [...owners][0] + ')').join(', ');
    card(luckyTitle, title, signed(gain), picks.length === 1
      ? 'Störst värdeökning bland spelare som bara ett av lagen ägde.'
      : 'Delad förstaplats bland unika spelare. Värdeökningen gäller per spelare.', 'up');
@@ -188,7 +189,7 @@ try{
    const body = grid.createTBody();
    for (const player of [...players].sort((a,b) => b.change - a.change)) {
      const row = body.insertRow();
-     const values = [player.name + (player.captain ? ' (kapten)' : ''), signed(player.change), fmt(player.value)];
+     const values = [playerLabel(player) + (player.captain ? ' (kapten)' : ''), signed(player.change), fmt(player.value)];
      values.forEach((value,i) => {
        const cell = row.insertCell();
        cell.dataset.label = headers[i];
@@ -209,7 +210,7 @@ try{
    if (complete) {
      for (const {team, players} of lists) {
        for (const player of players) {
-         if (!ownership.has(player.id)) ownership.set(player.id, {name:player.name, teams:new Set()});
+         if (!ownership.has(player.id)) ownership.set(player.id, {label:playerLabel(player), teams:new Set()});
          ownership.get(player.id).teams.add(team.name);
        }
      }
@@ -223,7 +224,7 @@ try{
      const changed = sorted.filter(player => player.change !== 0);
      function playerResult(player, prefix = '') {
        const row = add(card, 'p', '', 'player-result');
-       add(row, 'span', prefix + player.name + (player.captain ? ' (C)' : ''));
+       add(row, 'span', prefix + playerLabel(player) + (player.captain ? ' (C)' : ''));
        add(row, 'b', signed(player.change), player.change > 0 ? 'up' : 'down');
      }
      for (const player of changed) {
@@ -240,8 +241,8 @@ try{
      if(previous?.length){
        const incoming=players.filter(p=>!previous.some(q=>q.id===p.id));
        const outgoing=previous.filter(p=>!players.some(q=>q.id===p.id));
-       add(card,'p','In: '+(incoming.map(p=>p.name).join(', ')||'Inga'));
-       add(card,'p','Ut: '+(outgoing.map(p=>p.name).join(', ')||'Inga'));
+       add(card,'p','In: '+(incoming.map(playerLabel).join(', ')||'Inga'));
+       add(card,'p','Ut: '+(outgoing.map(playerLabel).join(', ')||'Inga'));
      }else add(card,'p',round===1?'Första omgången':'Föregående laguppställning saknas');
      add(card,'h4','Största tapp');
      const worst=sorted.at(-1).change;
@@ -249,7 +250,7 @@ try{
      else add(card,'p','Inget negativt värdetapp');
      if(complete){
        add(card,'h4','Unika spelare');
-       add(card,'p',players.filter(p=>ownership.get(p.id).teams.size===1).map(p=>p.name).join(', ')||'Inga');
+       add(card,'p',players.filter(p=>ownership.get(p.id).teams.size===1).map(playerLabel).join(', ')||'Inga');
      }
    }
    const shared=el('shared-players');shared.replaceChildren();
@@ -260,7 +261,7 @@ try{
    const teamList = new Intl.ListFormat('sv', {type:'conjunction'});
    for (const player of common) {
      const row = add(shared,'p','');
-     add(row,'strong',player.name);
+     add(row,'strong',player.label);
      row.append(' · ' + teamList.format(player.teams));
    }
    if (!common.length) add(shared,'p','Inga gemensamma spelare');

@@ -15,6 +15,9 @@ async function get(path) {
 }
 
 const catalog = await get('/games/634/players');
+const countryCodes = new Map(Object.values(catalog._embedded.teams).map(team =>
+  [team.id, team.abbreviation?.trim().toUpperCase()]
+));
 const names = new Map(Object.values(catalog._embedded.persons).map(person =>
   [person.id, [person.firstName, person.lastName].filter(Boolean).join(' ')]
 ));
@@ -44,7 +47,11 @@ for (const round of rounds) {
       if (!name || !Number.isFinite(player.price) || !Number.isFinite(player.priceChange)) {
         throw new Error('Missing statistics for player ' + slot.playerId + ', round ' + round);
       }
-      return { id: slot.playerId, name, captain: slot.role === 'captain',
+      const countryCode = countryCodes.get(player.teamId);
+      if (!/^[A-Z]{3}$/.test(countryCode ?? '')) {
+        throw new Error('Missing country code for national team ' + player.teamId);
+      }
+      return { id: slot.playerId, name, countryCode, captain: slot.role === 'captain',
         value: player.price, change: player.priceChange };
     });
     console.log('Round %d, team %d: %d players', round, team.id, history.players.length);
