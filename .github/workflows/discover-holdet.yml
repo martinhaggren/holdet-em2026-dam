@@ -40,6 +40,40 @@ jobs:
               }
             }
             assert.ok(history.teams.some(t => t.history.some(h => h.players?.length)));
+            assert.ok(await page.locator('#team-picker-mobile').isVisible());
+            assert.equal(await page.locator('#team-buttons').isVisible(), false);
+            await page.setViewportSize({width:1200,height:850});
+            assert.equal(await page.locator('#team-picker-mobile').isVisible(), false);
+            const buttons = page.locator('#team-buttons button');
+            assert.equal(await buttons.count(), history.teams.length);
+            for (const button of await buttons.all()) {
+              await button.click();
+              assert.equal(await button.getAttribute('aria-pressed'), 'true');
+              assert.equal(await page.locator('#player-team').inputValue(), await button.getAttribute('value'));
+            }
+            await page.setViewportSize({width:390,height:844});
+            assert.equal(await page.locator('#player-team').inputValue(), await buttons.last().getAttribute('value'));
+            for (const option of await page.locator('#round option').all()) {
+              const round = await option.getAttribute('value');
+              await page.selectOption('#round', round);
+              for (const card of await page.locator('#highlights .insight').all()) {
+                const teamName = await card.locator('h3').innerText();
+                const teamId = await page.locator('#player-team option').filter({hasText:teamName}).getAttribute('value');
+                const players = history.teams.find(t=>String(t.id) === teamId).history.find(h=>String(h.round) === round)?.players;
+                if (!players?.length) continue;
+                const changed = players.filter(p=>p.change !== 0);
+                const expected = changed.filter(p=>changed.filter(q=>q.change>p.change).length<3);
+                const rows = card.locator('h4:first-of-type ~ .player-result').filter({has:page.locator('span', {hasText:/^\\d+\\. /})});
+                assert.equal(await rows.count(), expected.length);
+                if (changed.length < 3 && changed.length < players.length) assert.ok(await card.locator('.round-note').isVisible());
+                for (const row of await rows.all()) {
+                  const styles = await row.evaluate(el=>[el.querySelector('span'),el.querySelector('b')].map(n=>getComputedStyle(n).color));
+                  assert.equal(styles[0], 'rgb(241, 245, 249)');
+                  assert.notEqual(styles[0], styles[1]);
+                }
+              }
+            }
+            console.log('Verified responsive selectors, player name colors and round highlights.');
             assert.deepEqual(errors, []);
           } finally { await browser.close(); }
           JS
