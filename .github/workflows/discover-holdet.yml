@@ -63,7 +63,7 @@ jobs:
                 if (!players?.length) continue;
                 const changed = players.filter(p=>p.change !== 0);
                 const expected = changed.filter(p=>changed.filter(q=>q.change>p.change).length<3);
-                const rows = card.locator('h4:first-of-type ~ .player-result').filter({has:page.locator('span', {hasText:/^\\d+\\. /})});
+                const rows = card.locator('h4:first-of-type ~ .player-result').filter({has:page.locator('span', {hasText:/^[0-9]+[.] /})});
                 assert.equal(await rows.count(), expected.length);
                 if (changed.length < 3 && changed.length < players.length) assert.ok(await card.locator('.round-note').isVisible());
                 for (const row of await rows.all()) {
