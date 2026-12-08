@@ -24,11 +24,13 @@ jobs:
             await page.goto(site + '?verify=' + Date.now());
             await page.locator('#player-team option').first().waitFor({state:'attached'});
             const history = await (await page.request.get(site + 'data/history.json')).json();
+            assert.deepEqual(await page.locator('main > section > h2').evaluateAll(nodes=>nodes.map(n=>n.firstChild.textContent.trim())), ['Ställningen','Utveckling per omgång','Välj omgång','Omgångens analys','Omgång för omgång','Individuell spelarstatistik','Omgångens guldklimpar']);
             const fmt = n => n.toLocaleString('sv-SE');
             for (const team of history.teams) {
               await page.selectOption('#player-team', String(team.id));
               for (const h of team.history.filter(h => h.round > 0)) {
                 await page.selectOption('#round', String(h.round));
+                assert.deepEqual(await page.locator('.selected-round').allTextContents(), Array(4).fill('Omgång ' + h.round));
                 const rows = await page.locator('#player-stats tbody tr').allTextContents();
                 assert.equal(rows.length, h.players.length);
                 for (const p of h.players) {
@@ -44,6 +46,32 @@ jobs:
             assert.equal(await page.locator('#team-buttons').isVisible(), false);
             await page.setViewportSize({width:1200,height:850});
             assert.equal(await page.locator('#team-picker-mobile').isVisible(), false);
+            const roundButtons = page.locator('#round-buttons button');
+            assert.equal(await roundButtons.count(), await page.locator('#round option').count());
+            assert.ok(await page.locator('#round-buttons').isVisible());
+            assert.equal(await page.locator('#round').isVisible(), false);
+            for (const button of await roundButtons.all()) {
+              await button.click();
+              const round = Number(await button.getAttribute('value'));
+              assert.equal(await page.locator('#round').inputValue(), String(round));
+              assert.equal(await button.getAttribute('aria-pressed'), 'true');
+              assert.deepEqual(await page.locator('.selected-round').allTextContents(), Array(4).fill('Omgång ' + round));
+              const chase = page.locator('#analysis .insight').filter({hasText:'Jakten på ledaren'});
+              const content = await chase.innerText();
+              if (round === 1) assert.ok(content.includes('Första omgången'));
+              const values = r => history.teams.map(t=>t.history.find(h=>h.round===r)?.assets.value);
+              const previous = values(round-1), current = values(round);
+              if (previous.every(Number.isFinite) && current.every(Number.isFinite)) {
+                const gains = current.map((v,i)=>Math.max(...previous)-previous[i] - (Math.max(...current)-v));
+                const best = Math.max(...gains);
+                if (best > 0) {
+                  assert.equal(await chase.locator('.metric').textContent(), '+' + fmt(best));
+                  for (const [i, gain] of gains.entries()) {
+                    if (gain === best) assert.ok(content.includes(await page.locator('#player-team option[value="' + history.teams[i].id + '"]').innerText()));
+                  }
+                } else assert.ok(content.includes('Ingen tog in'));
+              }
+            }
             const buttons = page.locator('#team-buttons button');
             assert.equal(await buttons.count(), history.teams.length);
             for (const button of await buttons.all()) {
@@ -52,6 +80,8 @@ jobs:
               assert.equal(await page.locator('#player-team').inputValue(), await button.getAttribute('value'));
             }
             await page.setViewportSize({width:390,height:844});
+            assert.ok(await page.locator('#round').isVisible());
+            assert.equal(await page.locator('#round-buttons').isVisible(), false);
             assert.equal(await page.locator('#player-team').inputValue(), await buttons.last().getAttribute('value'));
             for (const option of await page.locator('#round option').all()) {
               const round = await option.getAttribute('value');
