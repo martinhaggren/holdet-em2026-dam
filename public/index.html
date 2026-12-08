@@ -93,6 +93,14 @@ try{
      for(const p of sorted.filter(p=>1+sorted.filter(q=>q.change>p.change).length<=3)){
        add(card,'p',(1+sorted.filter(q=>q.change>p.change).length)+'. '+p.name+(p.captain?' (C)':'')+' · '+signed(p.change),p.change>=0?'up':'down');
      }
+     const previous=team.history.find(h=>h.round===round-1)?.players;
+     add(card,'small','Förändringar i laguppställningen');
+     if(previous?.length){
+       const incoming=players.filter(p=>!previous.some(q=>q.id===p.id));
+       const outgoing=previous.filter(p=>!players.some(q=>q.id===p.id));
+       add(card,'p','In: '+(incoming.map(p=>p.name).join(', ')||'Inga'));
+       add(card,'p','Ut: '+(outgoing.map(p=>p.name).join(', ')||'Inga'));
+     }else add(card,'p',round===1?'Första omgången':'Föregående laguppställning saknas');
      add(card,'small','Största tapp');
      const worst=sorted.at(-1).change;
      if(worst<0)for(const p of sorted.filter(p=>p.change===worst))add(card,'p',p.name+(p.captain?' (C)':'')+' · '+signed(p.change),'down');
