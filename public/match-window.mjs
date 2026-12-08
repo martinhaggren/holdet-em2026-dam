@@ -10,9 +10,9 @@ const firstStarts = {
 };
 
 export function matchWindowStart(now = new Date()) {
-  const day = now.toISOString().slice(0, 10);
+  // A matchday runs until 03:00 Stockholm time (02:00 UTC) the next day.
+  const day = new Date(now.getTime() - 2 * 60 * 60 * 1000).toISOString().slice(0, 10);
   if (!firstStarts[day]) return null;
   const start = Date.parse(day + 'T' + firstStarts[day] + ':00Z');
-  const end = Date.parse(day + 'T22:00:00Z');
-  return now >= start && now < end ? start : null;
+  return now >= start ? start : null;
 }
