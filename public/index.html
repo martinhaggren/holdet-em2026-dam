@@ -6,7 +6,7 @@ table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:ta
 main{max-width:1120px;width:100%;min-width:0}section,.scroll,#chart{min-width:0;max-width:100%}th,td{white-space:normal;overflow-wrap:anywhere}table{table-layout:auto}.team>div{min-width:0;overflow-wrap:anywhere}svg{display:block;max-width:100%}select{max-width:100%;min-height:44px}
 @media(max-width:760px){main{padding:18px 12px}section{padding:14px;margin:14px 0;border-radius:12px}h2{margin-top:0;font-size:19px}.team{grid-template-columns:22px minmax(0,1fr) auto;gap:6px}.value{font-size:15px}.scroll{overflow:visible}table,tbody{display:block;width:100%}thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;padding:12px;margin:12px 0;background:#142236;border:1px solid #35465a;border-radius:10px}tbody td{display:block;text-align:left!important;padding:0;border:0;font-size:14px;min-width:0;overflow-wrap:anywhere}tbody td:first-child{grid-column:1/-1;font-weight:700;font-size:16px;padding-bottom:8px;border-bottom:1px solid #35465a}tbody td:not(:first-child)::before{content:attr(data-label);display:block;color:#aabbd0;font-size:11px;font-weight:400;margin-bottom:3px}#allrounds td:last-child{grid-column:1/-1}#chart svg text{font-size:17px}.legend{gap:8px 14px}summary{padding:8px 0}}
 @media(max-width:340px){.team{grid-template-columns:20px minmax(0,1fr)}.team .value{grid-column:2;text-align:left}tbody tr{gap:10px 8px;padding:10px}}
-#analysis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.insight{background:#142236;border:1px solid #35465a;border-radius:12px;padding:16px;min-width:0;overflow-wrap:anywhere}.insight strong{display:block;font-size:20px;margin:6px 0}.insight .metric{font-size:clamp(20px,4vw,28px);font-weight:700;font-variant-numeric:tabular-nums}.insight p{margin:6px 0 0;font-size:13px}@media(max-width:600px){#analysis{grid-template-columns:1fr}}</style><main><small>Holdet - hur går det för oss?</small><h1>EM Damer 2026</h1><p id="status">Hämtar statistik…</p><section><h2>Ställningen</h2><div id="ranking"></div></section><section><h2>Utveckling per omgång</h2><div id="chart"></div><div class="legend" id="legend"></div></section><section><h2>Omgång för omgång</h2><label for="round">Välj omgång </label><select id="round"></select><div id="roundstats" class="scroll"></div><details><summary>Alla omgångar och placeringar</summary><div id="allrounds" class="scroll"></div></details></section><section><h2>Omgångens analys</h2><div id="analysis"></div></section><p>Statistik från Holdet.dk. Uppdateras automatiskt varje halvtimme när datakällan är tillgänglig.</p></main>
+#analysis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.insight{background:#142236;border:1px solid #35465a;border-radius:12px;padding:16px;min-width:0;overflow-wrap:anywhere}.insight strong{display:block;font-size:20px;margin:6px 0}.insight .metric{font-size:clamp(20px,4vw,28px);font-weight:700;font-variant-numeric:tabular-nums}.insight p{margin:6px 0 0;font-size:13px}@media(max-width:600px){#analysis{grid-template-columns:1fr}}</style><main><small>Holdet - hur går det för oss?</small><h1>EM Damer 2026</h1><p id="status">Hämtar statistik…</p><section><h2>Ställningen</h2><div id="ranking"></div></section><section><h2>Utveckling per omgång</h2><div id="chart"></div><div class="legend" id="legend"></div></section><section><h2>Omgång för omgång</h2><label for="round">Välj omgång </label><select id="round"></select><div id="roundstats" class="scroll"></div><details><summary>Alla omgångar och placeringar</summary><div id="allrounds" class="scroll"></div></details></section><section><h2>Individuell spelarstatistik</h2><p id="player-round"></p><label for="player-team">Välj lag </label><select id="player-team"></select><div id="player-stats" class="scroll"></div><p>Värdeförändringen gäller vald omgång. Kaptenbonusen visas i lagets omgångsstatistik.</p></section><section><h2>Omgångens analys</h2><div id="analysis"></div></section><p>Statistik från Holdet.dk. Uppdateras automatiskt varje halvtimme när datakällan är tillgänglig.</p></main>
 <script type="module">
 const names={7340645:'Snowdropperz',7340648:'HagusBagus',7341080:'PeZa',7341534:'Tova'};
 const colors=['#80e1ad','#f9b76b','#81b7ff','#e3a1ff'];
@@ -40,5 +40,42 @@ try{
  el('allrounds').innerHTML=table(['Omgång',...teams.map(t=>t.name),'Omgångsvinnare'],rounds.map(r=>{const es=entries(r);const ranked=[...es].sort((a,b)=>b.h.assets.value-a.h.assets.value);const best=es.length===teams.length&&es.every(t=>Number.isFinite(t.h.assets.change))?es.filter(t=>t.h.assets.change===Math.max(...es.map(t=>t.h.assets.change))).map(t=>t.name).join(', '):'–';return [r,...teams.map(t=>{const e=ranked.find(x=>x.name===t.name);return e?signed(e.h.assets.change)+' (#'+(1+ranked.filter(x=>x.h.assets.value>e.h.assets.value).length)+')':'–';}),best];}));
  function showAnalysis(){const round=Number(select.value),es=entries(round),a=el('analysis');if(es.length!==teams.length||!es.every(t=>Number.isFinite(t.h.assets.change)&&Number.isFinite(t.h.assets.value))){a.textContent='Lagen har ännu inte jämförbar statistik för vald omgång.';return;}const best=Math.max(...es.map(t=>t.h.assets.change)),ranked=[...es].sort((a,b)=>b.h.assets.value-a.h.assets.value),top=ranked[0].h.assets.value,gap=top-ranked[1].h.assets.value;const winners=es.filter(t=>t.h.assets.change===best).map(t=>t.name).join(', '),leaders=ranked.filter(t=>t.h.assets.value===top).map(t=>t.name).join(', ');a.innerHTML='<div class="insight"><small>🏆 Omgång '+round+' • Störst värdeförändring</small><strong>'+winners+'</strong><div class="metric '+(best>=0?'up':'down')+'">'+signed(best)+'</div><p>Total förändring under omgången</p></div><div class="insight"><small>👑 Ledare efter omgång '+round+'</small><strong>'+leaders+'</strong><div class="metric">'+fmt(top)+'</div><p>'+(gap===0?'Delad ledning':fmt(gap)+' före tvåan')+'</p></div>';}
  select.addEventListener('change',showAnalysis);showAnalysis();
+ const teamSelect = el('player-team');
+ for (const team of teams) teamSelect.add(new Option(team.name, String(team.id)));
+ function showPlayers() {
+   const team = teams.find(t => String(t.id) === teamSelect.value);
+   const round = Number(select.value);
+   const players = team?.history.find(h => h.round === round)?.players;
+   const panel = el('player-stats');
+   el('player-round').textContent = 'Omgång ' + round;
+   panel.replaceChildren();
+   if (!players?.length) {
+     panel.textContent = 'Holdet har ännu ingen spelarstatistik för laget i den här omgången.';
+     return;
+   }
+   const grid = document.createElement('table');
+   const headers = ['Spelare', 'Värdeförändring', 'Spelarvärde'];
+   const heading = grid.createTHead().insertRow();
+   for (const label of headers) {
+     const cell = document.createElement('th');
+     cell.scope = 'col';
+     cell.textContent = label;
+     heading.append(cell);
+   }
+   const body = grid.createTBody();
+   for (const player of [...players].sort((a,b) => b.change - a.change)) {
+     const row = body.insertRow();
+     const values = [player.name + (player.captain ? ' (kapten)' : ''), signed(player.change), fmt(player.value)];
+     values.forEach((value,i) => {
+       const cell = row.insertCell();
+       cell.dataset.label = headers[i];
+       cell.textContent = value;
+     });
+   }
+   panel.append(grid);
+ }
+ select.addEventListener('change', showPlayers);
+ teamSelect.addEventListener('change', showPlayers);
+ showPlayers();
 }catch(e){el('status').textContent='Ingen verifierad statistik tillgänglig ännu.';el('ranking').textContent='Inväntar första lyckade uppdateringen.';}
 </script></html>
