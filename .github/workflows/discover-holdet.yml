@@ -19,7 +19,7 @@ jobs:
             const page = await browser.newPage();
             page.on('response', async response => {
               const u = new URL(response.url());
-              if (!u.hostname.endsWith('holdet.dk') || !['xhr','fetch'].includes(response.request().resourceType())) return;
+              if (!u.pathname.startsWith('/api/fantasy/games/') || !['xhr','fetch'].includes(response.request().resourceType())) return;
               console.log(response.status(), u.hostname + u.pathname);
               if (!response.ok()) return;
               try {
@@ -28,6 +28,12 @@ jobs:
               } catch {}
             });
             await page.goto('https://www.holdet.dk/da/fantasy/womens-euro-handball-2026/handball/fantasyteams/7340645?round=1');
-            await page.waitForTimeout(10000);
+            await page.waitForTimeout(3000);
+            for (const suffix of ['players','rounds/1/players','rounds/2/players','rounds/3/players']) {
+              const res = await fetch('https://www.holdet.dk/api/fantasy/games/634/' + suffix);
+              const data = await res.json();
+              console.log('SAMPLE', suffix, res.status, data.items?.length, JSON.stringify(data.pageInfo), JSON.stringify(data.items?.find(p=>[p.id,p.playerId].includes(60806))), Object.keys(data._embedded ?? {}));
+              for (const [k,v] of Object.entries(data._embedded ?? {})) console.log('EMBED', k, JSON.stringify(Object.values(v)[0]).slice(0,800));
+            }
           } finally { await browser.close(); }
           JS
