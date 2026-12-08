@@ -11,10 +11,16 @@ jobs:
     steps:
       - run: |
           node --input-type=module <<'JS'
-          const base='https://www.holdet.dk/api/fantasy/';
-          const slug='womens-euro-handball-2026';
-          const id=7340645;
-          const paths=['fantasyteams/'+id,'fantasyteams/'+id+'/players','fantasyteams/'+id+'/lineup','fantasyteams/'+id+'/rounds','fantasyteams/'+id+'/transfers','fantasyteams/'+id+'/history/3','cartridges/'+slug,'cartridges/'+slug+'/players','cartridges/'+slug+'/rounds'];
-          function shape(x,depth=0){if(depth>4)return typeof x;if(Array.isArray(x))return x.length?[shape(x[0],depth+1)]:[];if(x&&typeof x==='object')return Object.fromEntries(Object.entries(x).map(([k,v])=>[k,shape(v,depth+1)]));return typeof x;}
-          for(const p of paths){try{const r=await fetch(base+p,{signal:AbortSignal.timeout(15000),headers:{Accept:'application/json'}});console.log(p,r.status);if(r.ok){const d=await r.json();console.log(JSON.stringify(shape(d)));}}catch(e){console.log(String(e));}}
+          const url='https://www.holdet.dk/da/fantasy/womens-euro-handball-2026/handball/fantasyteams/7340645';
+          const r=await fetch(url);const html=await r.text();console.log('PAGE',r.status,r.url,html.length);
+          const scripts=[...html.matchAll(/<script[^>]+src=["']([^"']+)/g)].map(m=>new URL(m[1],r.url).href);
+          console.log('SCRIPTS',scripts);
+          const seen=new Set();const queue=[...scripts];
+          while(queue.length&&seen.size<70){
+            const u=queue.shift();if(seen.has(u)||!u.startsWith('https://www.holdet.dk/'))continue;seen.add(u);
+            try{const a=await fetch(u,{signal:AbortSignal.timeout(12000)});if(!a.ok)continue;const s=await a.text();
+            for(const m of s.matchAll(/fantasyteams|\/lineup|\/players|\/history/gi)){const x=s.slice(Math.max(0,m.index-100),m.index+130);if(/api|http|round|lineup|history/i.test(x))console.log('MATCH',u,x.slice(0,230));}
+            for(const m of s.matchAll(/["']([^"']{1,160}\.js(?:\?[^"']*)?)["']/g)){try{const v=new URL(m[1],u).href;if(!seen.has(v)&&v.startsWith('https://www.holdet.dk/'))queue.push(v)}catch{}}
+            }catch(e){console.log(String(e))}
+          }
           JS
