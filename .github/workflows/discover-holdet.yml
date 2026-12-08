@@ -8,22 +8,26 @@ permissions:
 jobs:
   discover:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
+      - run: npm install --no-save playwright-core@1.58.2
       - run: |
           node --input-type=module <<'JS'
-          const url='https://www.holdet.dk/da/fantasy/womens-euro-handball-2026/handball/fantasyteams/7340645';
-          const r=await fetch(url);const html=await r.text();console.log('PAGE',r.status,r.url,html.length);
-          const scripts=[...html.matchAll(/<script[^>]+src=["']([^"']+)/g)].map(m=>new URL(m[1],r.url).href);
-          console.log('SCRIPTS',scripts.length);
-          const normalized=html.replaceAll('\\\"','"');
-          for(const term of ['playerChange','fantasyTeamId','captainBonus','lineup','round=','playerId']){let i=normalized.indexOf(term);console.log('HTML',term,i,i>=0?normalized.slice(Math.max(0,i-120),i+250):'');}
-          
-          const seen=new Set();const queue=[...scripts];
-          while(queue.length&&seen.size<70){
-            const u=queue.shift();if(seen.has(u)||!/^https:\/\/(www|cdn)\.holdet\.dk\//.test(u))continue;seen.add(u);
-            try{const a=await fetch(u,{signal:AbortSignal.timeout(12000)});if(!a.ok)continue;const s=await a.text();
-            for(const m of s.matchAll(/fantasyteams|\/lineup|\/players|\/history/gi)){const x=s.slice(Math.max(0,m.index-100),m.index+130);if(/api|http|round|lineup|history/i.test(x))console.log('MATCH',u,x.slice(0,230));}
-            for(const m of s.matchAll(/["']([^"']{1,160}\.js(?:\?[^"']*)?)["']/g)){try{const v=new URL(m[1],u).href;if(!seen.has(v)&&/^https:\/\/(www|cdn)\.holdet\.dk\//.test(v))queue.push(v)}catch{}}
-            }catch(e){console.log(String(e))}
-          }
+          import { chromium } from 'playwright-core';
+          const browser = await chromium.launch({channel:'chrome'});
+          try {
+            const page = await browser.newPage();
+            page.on('response', async response => {
+              const u = new URL(response.url());
+              if (!u.hostname.endsWith('holdet.dk') || !['xhr','fetch'].includes(response.request().resourceType())) return;
+              console.log(response.status(), u.hostname + u.pathname);
+              if (!response.ok()) return;
+              try {
+                const data = await response.json();
+                console.log('schema', u.pathname, Object.keys(data).slice(0,40), JSON.stringify(data.items?.[0] ?? (Array.isArray(data) ? data[0] : {})).slice(0,1400));
+              } catch {}
+            });
+            await page.goto('https://www.holdet.dk/da/fantasy/womens-euro-handball-2026/handball/fantasyteams/7340645?round=1');
+            await page.waitForTimeout(10000);
+          } finally { await browser.close(); }
           JS
