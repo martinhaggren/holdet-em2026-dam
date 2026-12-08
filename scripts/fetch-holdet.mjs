@@ -31,10 +31,37 @@ const teams = await Promise.all(teamIds.map(async id => {
   return { id, source: api + path, history: items.sort((a,b) => a.round - b.round) };
 }));
 
+// Match scores and player values arrive independently. Keep their evidence separate.
+const schedule = await get('/schedules/634');
+const matches = schedule.events.map(id => {
+  const event = schedule._embedded.events[id];
+  const start = Date.parse(event.start);
+  const index = schedule.rounds.findIndex(r => start >= Date.parse(r.close) && start < Date.parse(r.end));
+  if (index < 0) throw new Error('No fantasy round for match ' + id);
+  const participant = type => event.participants.find(p => p.type === type)?.teamId;
+  const home = participant('home'), away = participant('away');
+  const teamCode = id => schedule._embedded.teams[id]?.abbreviation;
+  const result = [event.properties?.homeScore, event.properties?.awayScore];
+  const reported = event.status === 'finished' && result.every(n => n != null && /^\d+$/.test(String(n)));
+  const label = event.name.split('|')[0].trim();
+  return {id, round:index + 1, start:event.start, home, away,
+    label:home && away ? teamCode(home) + ' mot ' + teamCode(away) : label,
+    score:reported ? result.join('–') : null, status:event.status, changedTeams:[]};
+});
+
 const rounds = new Set(teams.flatMap(team => team.history.map(h => h.round)));
 for (const round of rounds) {
   if (round < 1) continue;
   const { items } = await get('/games/634/rounds/' + round + '/players');
+  const fixtures = matches.filter(m => m.round === round);
+  if (fixtures.every(m => m.home && m.away)) {
+    const changed = new Set(items.filter(p => Number.isFinite(p.priceChange) && p.priceChange !== 0).map(p => p.teamId));
+    for (const match of fixtures.filter(m => m.score)) {
+      match.changedTeams = [match.home, match.away]
+        .filter(id => changed.has(id) && fixtures.filter(m => m.home === id || m.away === id).length === 1)
+        .map(id => schedule._embedded.teams[id].abbreviation);
+    }
+  }
   const stats = new Map(items.map(p => [p.playerId, p]));
   if (stats.size !== items.length) throw new Error('Duplicate round player: ' + round);
   for (const team of teams) {
@@ -58,4 +85,4 @@ for (const round of rounds) {
   }
 }
 await mkdir('public/data', { recursive: true });
-await writeFile('public/data/history.json', JSON.stringify({ updatedAt: new Date().toISOString(), teams }));
+await writeFile('public/data/history.json', JSON.stringify({ updatedAt: new Date().toISOString(), teams, matches }));
