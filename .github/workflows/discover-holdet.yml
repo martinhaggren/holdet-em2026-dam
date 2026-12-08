@@ -107,3 +107,36 @@ jobs:
             assert.deepEqual(errors, []);
           } finally { await browser.close(); }
           JS
+
+  identity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: npm install --no-save playwright-core@1.58.2
+      - run: |
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright-core';
+          const browser=await chromium.launch({channel:'chrome'});
+          try {
+            const page=await browser.newPage();
+            page.on('response',async r=>{
+              if(!r.url().includes('holdet.dk/api/') || !r.ok())return;
+              try {
+                const data=await r.json();
+                const walk=(x,path='',depth=0)=>{
+                  if(!x || typeof x!=='object' || depth>6)return;
+                  for(const [k,v] of Object.entries(x).slice(0,30)){
+                    if(/^(userName|displayName|teamName|fantasyTeamName|ownerName|nickname)$/i.test(k)&&typeof v==='string')console.log(r.url(),path+'.'+k,JSON.stringify(v));
+                    else if(typeof v==='object')walk(v,path+'.'+k,depth+1);
+                  }
+                };walk(data);
+              }catch{}
+            });
+            for(const id of [7340645,7340648,7341080,7341534]){
+              await page.goto('https://www.holdet.dk/da/fantasy/womens-euro-handball-2026/handball/fantasyteams/'+id,{waitUntil:'domcontentloaded'});
+              await page.waitForTimeout(6000);
+              console.log('TEAM',id,'TITLE',await page.title(),'HEADINGS',await page.locator('h1,h2,h3').allTextContents());
+              console.log('PUBLIC API URLs',await page.evaluate(()=>performance.getEntriesByType('resource').map(x=>x.name).filter(x=>x.includes('/api/'))));
+            }
+          }finally{await browser.close();}
+          JS
