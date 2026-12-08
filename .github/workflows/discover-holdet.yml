@@ -34,13 +34,15 @@ jobs:
                 const rows = await page.locator('#player-stats tbody tr').allTextContents();
                 assert.equal(rows.length, h.players.length);
                 for (const p of h.players) {
-                  const label = p.name + (p.captain ? ' (kapten)' : '');
+                  assert.match(p.countryCode, /^[A-Z]{3}$/);
+                  const label = p.name + ' · ' + p.countryCode + (p.captain ? ' (kapten)' : '');
                   const delta = (p.change > 0 ? '+' : '') + fmt(p.change);
                   assert.ok(rows.includes(label + delta + fmt(p.value)), label);
                 }
                 console.log(team.id, h.round, rows.length, rows[0]);
               }
             }
+            assert.ok(await page.locator('#analysis').getByText('Omgångens genidrag', {exact:true}).isVisible());
             assert.ok(history.teams.some(t => t.history.some(h => h.players?.length)));
             assert.ok(await page.locator('#team-picker-mobile').isVisible());
             assert.equal(await page.locator('#team-buttons').isVisible(), false);
