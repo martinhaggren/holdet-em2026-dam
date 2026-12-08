@@ -124,7 +124,17 @@ try{
        const gaps = chasers.map(({name,h,previous}) => name + ': ' +
          fmt(previousTop - previous.assets.value) + ' → ' + fmt(top - h.assets.value));
        card(chase, namesOf(chasers), signed(improvement), 'Mest inhämtat sedan förra omgången. Avstånd till ledningen: ' + gaps.join(', ') + '.', 'up');
-     } else card(chase, 'Ingen tog in på ledaren', '', 'Inget lag minskade sitt avstånd till förstaplatsen jämfört med förra omgången.');
+     } else {
+       const previousValues = rows.map(({previous}) => previous.assets.value).sort((a,b) => b-a);
+       const oldLead = previousTop - previousValues[1];
+       const newLead = top - second.h.assets.value;
+       const increase = newLead - oldLead;
+       const headline = increase > 0 ? namesOf(leaders) + ' drog ifrån'
+         : newLead === 0 ? 'Fortsatt delad ledning' : 'Oförändrat försprång';
+       card(chase, headline, signed(increase),
+         'Försprång till tvåan: ' + fmt(oldLead) + ' → ' + fmt(newLead) + '. Ingen tog in på ledaren.',
+         increase > 0 ? 'up' : '');
+     }
    } else card(chase, 'Jämförelse saknas', '', 'Alla lag behöver ett lagvärde från föregående omgång.');
    const luckyTitle = 'Omgångens lyckodrag';
    if (!rows.every(({h}) => h.players?.length && h.players.every(p => Number.isFinite(p.change)))) {
