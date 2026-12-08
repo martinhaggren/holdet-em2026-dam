@@ -1,39 +1,45 @@
-name: Discover Holdet player data
+name: Verify published player statistics
 on:
+  workflow_dispatch:
   push:
     paths: ['.github/workflows/discover-holdet.yml']
-  workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  discover:
+  verify:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - run: npm install --no-save playwright-core@1.58.2
       - run: |
           node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
           import { chromium } from 'playwright-core';
+          const site = 'https://martinhaggren.github.io/holdet-em2026-dam/';
           const browser = await chromium.launch({channel:'chrome'});
           try {
-            const page = await browser.newPage();
-            page.on('response', async response => {
-              const u = new URL(response.url());
-              if (!u.pathname.startsWith('/api/fantasy/games/') || !['xhr','fetch'].includes(response.request().resourceType())) return;
-              console.log(response.status(), u.hostname + u.pathname);
-              if (!response.ok()) return;
-              try {
-                const data = await response.json();
-                console.log('schema', u.pathname, Object.keys(data).slice(0,40), JSON.stringify(data.items?.[0] ?? (Array.isArray(data) ? data[0] : {})).slice(0,1400));
-              } catch {}
-            });
-            await page.goto('https://www.holdet.dk/da/fantasy/womens-euro-handball-2026/handball/fantasyteams/7340645?round=1');
-            await page.waitForTimeout(3000);
-            for (const suffix of ['players','rounds/1/players','rounds/2/players','rounds/3/players']) {
-              const res = await fetch('https://www.holdet.dk/api/fantasy/games/634/' + suffix);
-              const data = await res.json();
-              console.log('SAMPLE', suffix, res.status, data.items?.length, JSON.stringify(data.pageInfo), JSON.stringify(data.items?.find(p=>[p.id,p.playerId].includes(60806))), Object.keys(data._embedded ?? {}));
-              for (const [k,v] of Object.entries(data._embedded ?? {})) console.log('EMBED', k, JSON.stringify(Object.values(v)[0]).slice(0,800));
+            const page = await browser.newPage({viewport:{width:390,height:844}});
+            const errors = [];
+            page.on('pageerror', e => errors.push(e.message));
+            await page.goto(site + '?verify=' + Date.now());
+            await page.locator('#player-team option').first().waitFor({state:'attached'});
+            const history = await (await page.request.get(site + 'data/history.json')).json();
+            const fmt = n => n.toLocaleString('sv-SE');
+            for (const team of history.teams) {
+              await page.selectOption('#player-team', String(team.id));
+              for (const h of team.history.filter(h => h.round > 0)) {
+                await page.selectOption('#round', String(h.round));
+                const rows = await page.locator('#player-stats tbody tr').allTextContents();
+                assert.equal(rows.length, h.players.length);
+                for (const p of h.players) {
+                  const label = p.name + (p.captain ? ' (kapten)' : '');
+                  const delta = (p.change > 0 ? '+' : '') + fmt(p.change);
+                  assert.ok(rows.includes(label + delta + fmt(p.value)), label);
+                }
+                console.log(team.id, h.round, rows.length, rows[0]);
+              }
             }
+            assert.ok(history.teams.some(t => t.history.some(h => h.players?.length)));
+            assert.deepEqual(errors, []);
           } finally { await browser.close(); }
           JS
