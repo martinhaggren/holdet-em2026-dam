@@ -3,7 +3,7 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: '0,30 * * * *'
+    - cron: '7,37 14-21 3-16,18,20 12 *'
   workflow_dispatch:
 permissions:
   contents: read
@@ -14,7 +14,17 @@ concurrency:
   group: pages
   cancel-in-progress: false
 jobs:
+  window:
+    runs-on: ubuntu-latest
+    outputs:
+      active: ${{ steps.check.outputs.active }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: check
+        run: node --input-type=module -e "import { matchWindowStart } from './public/match-window.mjs'; console.log('active=' + (matchWindowStart() !== null))" >> "$GITHUB_OUTPUT"
   deploy:
+    needs: window
+    if: needs.window.outputs.active == 'true' || github.event_name != 'schedule'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -24,7 +34,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node scripts/fetch-holdet.mjs
+      - if: needs.window.outputs.active == 'true'
+        run: node scripts/fetch-holdet.mjs
+      - name: Reuse the published statistics during the break
+        if: needs.window.outputs.active != 'true'
+        run: |
+          mkdir -p public/data
+          curl --fail --silent --show-error --retry 2 https://martinhaggren.github.io/holdet-em2026-dam/data/history.json -o public/data/history.json
+          node -e "const d = require('./public/data/history.json'); if (!d.teams?.length || !Date.parse(d.updatedAt)) process.exit(1)"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

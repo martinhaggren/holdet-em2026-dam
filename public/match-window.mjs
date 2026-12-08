@@ -1,0 +1,18 @@
+// First throw-off per matchday, from Holdet /api/fantasy/schedules/634.
+// UTC in December is one hour behind Stockholm. Later ties can have provisional times.
+const firstStarts = {
+  '2026-12-03': '15:30', '2026-12-04': '16:30', '2026-12-05': '15:30',
+  '2026-12-06': '14:30', '2026-12-07': '15:30', '2026-12-08': '16:30',
+  '2026-12-09': '17:00', '2026-12-10': '14:00', '2026-12-11': '14:30',
+  '2026-12-12': '14:00', '2026-12-13': '14:30', '2026-12-14': '14:00',
+  '2026-12-15': '14:00', '2026-12-16': '14:30', '2026-12-18': '16:45',
+  '2026-12-20': '14:15'
+};
+
+export function matchWindowStart(now = new Date()) {
+  const day = now.toISOString().slice(0, 10);
+  if (!firstStarts[day]) return null;
+  const start = Date.parse(day + 'T' + firstStarts[day] + ':00Z');
+  const end = Date.parse(day + 'T22:00:00Z');
+  return now >= start && now < end ? start : null;
+}
