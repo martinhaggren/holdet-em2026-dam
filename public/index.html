@@ -12,11 +12,11 @@ main{max-width:1120px;width:100%;min-width:0}section,.scroll,#chart{min-width:0;
 #highlights .player-result{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 #highlights .player-result b{font-variant-numeric:tabular-nums;white-space:nowrap}
 #highlights .round-note{color:#aabbd0;font-size:13px}
-#team-buttons{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-#team-buttons button{font:inherit;cursor:pointer;border:1px solid #52647a;border-radius:20px;padding:7px 15px}
-#team-buttons button[aria-pressed=true]{background:#a9d8ff;color:#101b2c;font-weight:700}
-#team-picker-mobile{display:none}
-@media(max-width:760px){#team-picker-mobile{display:block}#team-buttons{display:none}}@media(max-width:600px){#highlights{grid-template-columns:1fr}}#analysis .insight strong{font-size:17px;line-height:1.3}#analysis .metric{font-size:clamp(18px,2vw,21px)}</style><main><small>Holdet - hur går det för oss?</small><h1>EM Damer 2026</h1><section><h2>Ställningen</h2><div id="ranking"></div></section><section><h2>Omgångens analys</h2><div id="analysis"></div></section><section><h2>Utveckling per omgång</h2><div id="chart"></div><div class="legend" id="legend"></div></section><section><h2>Omgång för omgång</h2><label for="round">Välj omgång </label><select id="round"></select><div id="roundstats" class="scroll"></div><details><summary>Alla omgångar och placeringar</summary><div id="allrounds" class="scroll"></div></details></section><section><h2>Individuell spelarstatistik</h2><p id="player-round"></p><div id="team-picker-mobile"><label for="player-team">Välj lag </label><select id="player-team"></select></div><div id="team-buttons" role="group" aria-label="Välj lag"></div><div id="player-stats" class="scroll"></div><p>Värdeförändringen gäller vald omgång. Kaptenbonusen visas i lagets omgångsstatistik.</p></section><section><h2>Omgångens guldklimpar</h2><p>Värdeförändring exklusive kaptensbonus. C = kapten.</p><div id="highlights"></div><div id="shared-players"></div></section><p>Statistik från Holdet.dk. Uppdateras automatiskt varje halvtimme när datakällan är tillgänglig.</p><p id="status">Hämtar statistik…</p></main>
+.picker-buttons{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.picker-buttons button{font:inherit;cursor:pointer;border:1px solid #52647a;border-radius:20px;padding:7px 15px}
+.picker-buttons button[aria-pressed=true]{background:#a9d8ff;color:#101b2c;font-weight:700}
+.picker-mobile{display:none}
+@media(max-width:760px){.picker-mobile{display:block}.picker-buttons{display:none}}@media(max-width:600px){#highlights{grid-template-columns:1fr}}#analysis .insight strong{font-size:17px;line-height:1.3}#analysis .metric{font-size:clamp(18px,2vw,21px)}.selected-round{display:inline-block;color:#b6c8da;font-size:13px;font-weight:500;white-space:nowrap;margin-left:.4em}.picker-mobile label{display:block;color:#becfe2;font-size:14px;margin-bottom:6px}.picker-mobile select{width:100%;appearance:none;border:1px solid #637d99;border-radius:10px;padding:10px 38px 10px 12px;background-color:#20354b;background-image:linear-gradient(45deg,transparent 50%,#c9d9e8 50%),linear-gradient(135deg,#c9d9e8 50%,transparent 50%);background-size:6px 6px;background-position:calc(100% - 19px) center,calc(100% - 13px) center;background-repeat:no-repeat}.picker-mobile select:focus-visible,.picker-buttons button:focus-visible{outline:2px solid #a9d8ff;outline-offset:3px}</style><main><small>Holdet - hur går det för oss?</small><h1>EM Damer 2026</h1><section><h2>Ställningen</h2><div id="ranking"></div></section><section><h2>Utveckling per omgång</h2><div id="chart"></div><div class="legend" id="legend"></div></section><section><h2>Välj omgång</h2><p>Valet gäller omgångens analys, lagens omgångsresultat, individuell spelarstatistik och omgångens guldklimpar.</p><div id="round-picker-mobile" class="picker-mobile"><label for="round">Omgång</label><select id="round"></select></div><div id="round-buttons" class="picker-buttons" role="group" aria-label="Omgång"></div></section><section><h2>Omgångens analys <small class="selected-round"></small></h2><div id="analysis"></div></section><section><h2>Omgång för omgång <small class="selected-round"></small></h2><div id="roundstats" class="scroll"></div><details><summary>Alla omgångar och placeringar</summary><div id="allrounds" class="scroll"></div></details></section><section><h2>Individuell spelarstatistik <small class="selected-round"></small></h2><div id="team-picker-mobile" class="picker-mobile"><label for="player-team">Välj lag</label><select id="player-team"></select></div><div id="team-buttons" class="picker-buttons" role="group" aria-label="Välj lag"></div><div id="player-stats" class="scroll"></div><p>Värdeförändringen gäller vald omgång. Kaptenbonusen visas i lagets omgångsstatistik.</p></section><section><h2>Omgångens guldklimpar <small class="selected-round"></small></h2><p>Värdeförändring exklusive kaptensbonus. C = kapten.</p><div id="highlights"></div><div id="shared-players"></div></section><p>Statistik från Holdet.dk. Uppdateras automatiskt varje halvtimme när datakällan är tillgänglig.</p><p id="status">Hämtar statistik…</p></main>
 <script type="module">
 const names={7340645:'Snowdropperz',7340648:'HagusBagus',7341080:'PeZa',7341534:'Tova'};
 const colors=['#80e1ad','#f9b76b','#81b7ff','#e3a1ff'];
@@ -43,6 +43,30 @@ try{
  teams.forEach((t,i)=>{svg+='<polyline fill="none" stroke="'+colors[i]+'" stroke-width="3" points="'+chartHistory(t).map(h=>x(h.round)+','+y(h.assets.value)).join(' ')+'"/>';for(const h of chartHistory(t))svg+='<circle cx="'+x(h.round)+'" cy="'+y(h.assets.value)+'" r="4" fill="'+colors[i]+'"/>';const l=document.createElement('span');l.style.color=colors[i];l.textContent=t.name;el('legend').append(l);});el('chart').innerHTML=svg+'</svg>';
  const select=el('round');
  for(const r of [...rounds].reverse()){const o=document.createElement('option');o.value=r;o.textContent='Omgång '+r;select.append(o);}
+ function connectButtons(input, group) {
+   for (const option of input.options) {
+     const button = document.createElement('button');
+     button.type = 'button';
+     button.value = option.value;
+     button.textContent = option.textContent;
+     button.addEventListener('click', () => {
+       input.value = button.value;
+       input.dispatchEvent(new Event('change'));
+     });
+     group.append(button);
+   }
+   function sync() {
+     for (const button of group.children) button.setAttribute('aria-pressed', String(button.value === input.value));
+   }
+   input.addEventListener('change', sync);
+   sync();
+ }
+ connectButtons(select, el('round-buttons'));
+ function labelRound() {
+   for (const label of document.querySelectorAll('.selected-round')) label.textContent = 'Omgång ' + select.value;
+ }
+ select.addEventListener('change', labelRound);
+ labelRound();
  const entries=r=>teams.map(t=>({name:t.name,h:t.history.find(h=>h.round===r),previous:t.history.filter(h=>h.round<r).at(-1)})).filter(t=>t.h);
  const table=(headers,rows)=>'<table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map((v,i)=>'<td data-label="'+headers[i]+'">'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
  function showRound(){const rows=entries(Number(select.value)).sort((a,b)=>(b.h.assets.change??-Infinity)-(a.h.assets.change??-Infinity));el('roundstats').innerHTML=table(['Lag','Förändring','Spelarvärde Δ','Kaptenbonus','Ränta','Byteseffekt','Lagvärde','Byten totalt'],rows.map(({name,h})=>[name,signed(h.assets.change),signed(h.assets.playerChange),signed(h.assets.captainBonus),signed(h.assets.interest),signed(h.assets.transfer),fmt(h.assets.value),fmt(h.totalSubstitutionsUsed)]))+'<p>Sorterat efter omgångens totala värdeförändring. Spelarvärde Δ är lagets sammanlagda spelarförändring, inte individuell spelarstatistik.</p>';}
@@ -88,19 +112,20 @@ try{
    card('👑 Ledare efter omgång ' + round, namesOf(leaders), fmt(top),
      leaders.length > 1 ? 'Delad ledning' : fmt(top - second.h.assets.value) + ' före tvåan');
 
-   const captainTitle = 'Kaptenens betydelse';
-   if (rows.every(({h}) => Number.isFinite(h.assets.captainBonus))) {
-     const without = winnersBy(({h}) => h.assets.change - h.assets.captainBonus);
-     const same = winners.length === without.length && winners.every(row => without.includes(row));
-     const headline = same
-       ? (winners.length === 1 ? 'Samma vinnare utan bonus' : 'Samma delade seger utan bonus')
-       : (winners.length === 1 && without.includes(winners[0]) ? 'Kaptenbonusen bröt dödläget'
-         : winners.length > 1 ? 'Kaptenbonusen gav delad seger' : 'Kaptenbonusen avgjorde segern');
-     const bonuses = winners.map(({name,h}) => name + ' ' + signed(h.assets.captainBonus)).join(', ');
-     card(captainTitle, headline, '', 'Utan kaptenbonus: ' + namesOf(without) +
-       (without.length > 1 ? ' i delad topp.' : ' i topp.') + ' Kaptenbonus: ' + bonuses + '.');
-   } else card(captainTitle, 'Uppgift om kaptenbonus saknas', '', '');
-
+   const chase = 'Jakten på ledaren';
+   if (round === 1) {
+     card(chase, 'Första omgången', '', 'Från omgång 2 visas vilket lag som minskat avståndet till ledningen mest.');
+   } else if (rows.every(({previous}) => previous?.round === round - 1 && Number.isFinite(previous.assets.value))) {
+     const previousTop = Math.max(...rows.map(({previous}) => previous.assets.value));
+     const gain = ({h,previous}) => (previousTop - previous.assets.value) - (top - h.assets.value);
+     const chasers = winnersBy(gain);
+     const improvement = gain(chasers[0]);
+     if (improvement > 0) {
+       const gaps = chasers.map(({name,h,previous}) => name + ': ' +
+         fmt(previousTop - previous.assets.value) + ' → ' + fmt(top - h.assets.value));
+       card(chase, namesOf(chasers), signed(improvement), 'Mest inhämtat sedan förra omgången. Avstånd till ledningen: ' + gaps.join(', ') + '.', 'up');
+     } else card(chase, 'Ingen tog in på ledaren', '', 'Inget lag minskade sitt avstånd till förstaplatsen jämfört med förra omgången.');
+   } else card(chase, 'Jämförelse saknas', '', 'Alla lag behöver ett lagvärde från föregående omgång.');
    const luckyTitle = 'Omgångens lyckodrag';
    if (!rows.every(({h}) => h.players?.length && h.players.every(p => Number.isFinite(p.change)))) {
      card(luckyTitle, 'Inväntar spelardata för alla lag', '', '');
@@ -127,26 +152,14 @@ try{
  }
  select.addEventListener('change',showAnalysis);showAnalysis();
  const teamSelect = el('player-team');
- const teamButtons = el('team-buttons');
- for (const team of teams) {
-   teamSelect.add(new Option(team.name, String(team.id)));
-   const button = document.createElement('button');
-   button.type = 'button';
-   button.value = String(team.id);
-   button.textContent = team.name;
-   button.addEventListener('click', () => {
-     teamSelect.value = button.value;
-     showPlayers();
-   });
-   teamButtons.append(button);
- }
+ for (const team of teams) teamSelect.add(new Option(team.name, String(team.id)));
+ connectButtons(teamSelect, el('team-buttons'));
  function showPlayers() {
-   for (const button of teamButtons.children) button.setAttribute('aria-pressed', String(button.value === teamSelect.value));
    const team = teams.find(t => String(t.id) === teamSelect.value);
    const round = Number(select.value);
    const players = team?.history.find(h => h.round === round)?.players;
    const panel = el('player-stats');
-   el('player-round').textContent = 'Omgång ' + round;
+
    panel.replaceChildren();
    if (!players?.length) {
      panel.textContent = 'Holdet har ännu ingen spelarstatistik för laget i den här omgången.';
