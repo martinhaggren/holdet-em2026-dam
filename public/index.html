@@ -16,12 +16,24 @@ main{max-width:1120px;width:100%;min-width:0}section,.scroll,#chart{min-width:0;
 .picker-buttons button{font:inherit;cursor:pointer;border:1px solid #52647a;border-radius:20px;padding:7px 15px}
 .picker-buttons button[aria-pressed=true]{background:#a9d8ff;color:#101b2c;font-weight:700}
 .picker-mobile{display:none}
-@media(max-width:760px){.picker-mobile{display:block}.picker-buttons{display:none}}@media(max-width:600px){#highlights{grid-template-columns:1fr}}#analysis .insight strong{font-size:17px;line-height:1.3}#analysis .metric{font-size:clamp(18px,2vw,21px)}.selected-round{display:inline-block;color:#b6c8da;font-size:13px;font-weight:500;white-space:nowrap;margin-left:.4em}.picker-mobile label{display:block;color:#becfe2;font-size:14px;margin-bottom:6px}.picker-mobile select{width:100%;appearance:none;border:1px solid #637d99;border-radius:10px;padding:10px 38px 10px 12px;background-color:#20354b;background-image:linear-gradient(45deg,transparent 50%,#c9d9e8 50%),linear-gradient(135deg,#c9d9e8 50%,transparent 50%);background-size:6px 6px;background-position:calc(100% - 19px) center,calc(100% - 13px) center;background-repeat:no-repeat}.picker-mobile select:focus-visible,.picker-buttons button:focus-visible{outline:2px solid #a9d8ff;outline-offset:3px}</style><main><small>Holdet - hur går det för oss?</small><h1>EM Damer 2026</h1><section><h2>Ställningen</h2><div id="ranking"></div></section><section><h2>Utveckling per omgång</h2><div id="chart"></div><div class="legend" id="legend"></div></section><section><h2>Välj omgång</h2><p>Valet gäller omgångens analys, lagens omgångsresultat, individuell spelarstatistik och omgångens guldklimpar.</p><div id="round-picker-mobile" class="picker-mobile"><label for="round">Omgång</label><select id="round"></select></div><div id="round-buttons" class="picker-buttons" role="group" aria-label="Omgång"></div></section><section><h2>Omgångens analys <small class="selected-round"></small></h2><div id="analysis"></div></section><section><h2>Omgång för omgång <small class="selected-round"></small></h2><div id="roundstats" class="scroll"></div><details><summary>Alla omgångar och placeringar</summary><div id="allrounds" class="scroll"></div></details></section><section><h2>Individuell spelarstatistik <small class="selected-round"></small></h2><div id="team-picker-mobile" class="picker-mobile"><label for="player-team">Välj lag</label><select id="player-team"></select></div><div id="team-buttons" class="picker-buttons" role="group" aria-label="Välj lag"></div><div id="player-stats" class="scroll"></div><p>Värdeförändringen gäller vald omgång. Kaptenbonusen visas i lagets omgångsstatistik.</p></section><section><h2>Omgångens guldklimpar <small class="selected-round"></small></h2><p>Värdeförändring exklusive kaptensbonus. C = kapten.</p><div id="highlights"></div><div id="shared-players"></div></section><p>Statistik från Holdet.dk. Uppdateras automatiskt varje halvtimme när datakällan är tillgänglig.</p><p id="status">Hämtar statistik…</p></main>
+@media(max-width:760px){.picker-mobile{display:block}.picker-buttons{display:none}}@media(max-width:600px){#highlights{grid-template-columns:1fr}}#analysis .insight strong{font-size:17px;line-height:1.3}#analysis .metric{font-size:clamp(18px,2vw,21px)}.selected-round{display:inline-block;color:#b6c8da;font-size:13px;font-weight:500;white-space:nowrap;margin-left:.4em}.picker-mobile label{display:block;color:#becfe2;font-size:14px;margin-bottom:6px}.picker-mobile select{width:100%;appearance:none;border:1px solid #637d99;border-radius:10px;padding:10px 38px 10px 12px;background-color:#20354b;background-image:linear-gradient(45deg,transparent 50%,#c9d9e8 50%),linear-gradient(135deg,#c9d9e8 50%,transparent 50%);background-size:6px 6px;background-position:calc(100% - 19px) center,calc(100% - 13px) center;background-repeat:no-repeat}.picker-mobile select:focus-visible,.picker-buttons button:focus-visible{outline:2px solid #a9d8ff;outline-offset:3px}.country-code{font-weight:400}</style><main><small>Holdet - hur går det för oss?</small><h1>EM Damer 2026</h1><section><h2>Ställningen</h2><div id="ranking"></div></section><section><h2>Utveckling per omgång</h2><div id="chart"></div><div class="legend" id="legend"></div></section><section><h2>Välj omgång</h2><p>Valet gäller omgångens analys, lagens omgångsresultat, individuell spelarstatistik och omgångens guldklimpar.</p><div id="round-picker-mobile" class="picker-mobile"><label for="round">Omgång</label><select id="round"></select></div><div id="round-buttons" class="picker-buttons" role="group" aria-label="Omgång"></div></section><section><h2>Omgångens analys <small class="selected-round"></small></h2><div id="analysis"></div></section><section><h2>Omgång för omgång <small class="selected-round"></small></h2><div id="roundstats" class="scroll"></div><details><summary>Alla omgångar och placeringar</summary><div id="allrounds" class="scroll"></div></details></section><section><h2>Individuell spelarstatistik <small class="selected-round"></small></h2><div id="team-picker-mobile" class="picker-mobile"><label for="player-team">Välj lag</label><select id="player-team"></select></div><div id="team-buttons" class="picker-buttons" role="group" aria-label="Välj lag"></div><div id="player-stats" class="scroll"></div><p>Värdeförändringen gäller vald omgång. Kaptenbonusen visas i lagets omgångsstatistik.</p></section><section><h2>Omgångens guldklimpar <small class="selected-round"></small></h2><p>Värdeförändring exklusive kaptensbonus. C = kapten.</p><div id="highlights"></div><div id="shared-players"></div></section><p>Statistik från Holdet.dk. Uppdateras automatiskt varje halvtimme när datakällan är tillgänglig.</p><p id="status">Hämtar statistik…</p></main>
 <script type="module">
 const teamNames={7340645:'Snowdropperz',7340648:'Rutinerede Stenhuggere',7341080:'Team PeZ',7341534:'Triumfsikre Bladsmørere'}; // Verified public Holdet page titles, 2026-12-08
 const names={7340645:'Snowdropperz',7340648:'HagusBagus',7341080:'PeZa',7341534:'Tova'};
 const colors=['#80e1ad','#f9b76b','#81b7ff','#e3a1ff'];
-const playerLabel = player => player.countryCode ? player.name + ' · ' + player.countryCode : player.name;
+const countryLabel = player => player.countryCode ? ' (' + player.countryCode + ')' : '';
+const playerLabel = player => player.name + countryLabel(player);
+function playerName(player) {
+  const name = document.createDocumentFragment();
+  name.append(player.name);
+  if (player.countryCode) {
+    const code = document.createElement('span');
+    code.className = 'country-code';
+    code.textContent = countryLabel(player);
+    name.append(code);
+  }
+  return name;
+}
 const fmt=n=>Number.isFinite(n)?n.toLocaleString('sv-SE'):'–';
 const signed=n=>Number.isFinite(n)?(n>0?'+':'')+fmt(n):'–';
 const el=id=>document.getElementById(id);
@@ -30,11 +42,11 @@ try{
  const d=await r.json();
  const teams=d.teams.map(t=>({...t,last:t.history.at(-1),name:names[t.id]||String(t.id)})).sort((a,b)=>b.last.assets.value-a.last.assets.value);
  const age=Date.now()-Date.parse(d.updatedAt);
- el('status').textContent='Senast verifierad: '+new Date(d.updatedAt).toLocaleString('sv-SE',{timeZone:'Europe/Stockholm'})+(age>5400000?' • Uppdateringen är försenad':'');
+ el('status').textContent='Senast verifierad: '+new Date(d.updatedAt).toLocaleString('sv-SE',{timeZone:'Europe/Stockholm'})+(age>5400000?'. Uppdateringen är försenad.':'');
  const leader=teams[0].last.assets.value;
  for(const [i,t] of teams.entries()){
  const row=document.createElement('div');row.className='team';
- row.innerHTML='<strong>'+(1+teams.filter(q=>q.last.assets.value>t.last.assets.value).length)+'</strong><div><a href="https://www.holdet.dk/da/fantasy/womens-euro-handball-2026/handball/fantasyteams/'+t.id+'">'+t.name+'</a><span class="sub">'+teamNames[t.id]+'</span><span class="sub">Omgång '+t.last.round+' • '+(i?fmt(leader-t.last.assets.value)+' efter':'Ledare')+'</span></div><div class="value">'+fmt(t.last.assets.value)+'<span class="sub '+(t.last.assets.change>=0?'up':'down')+'">'+signed(t.last.assets.change)+'</span></div>';el('ranking').append(row);
+ row.innerHTML='<strong>'+(1+teams.filter(q=>q.last.assets.value>t.last.assets.value).length)+'</strong><div><a href="https://www.holdet.dk/da/fantasy/womens-euro-handball-2026/handball/fantasyteams/'+t.id+'">'+t.name+'</a><span class="sub">'+teamNames[t.id]+'</span><span class="sub">Omgång '+t.last.round+', '+(i?fmt(leader-t.last.assets.value)+' efter':'Ledare')+'</span></div><div class="value">'+fmt(t.last.assets.value)+'<span class="sub '+(t.last.assets.change>=0?'up':'down')+'">'+signed(t.last.assets.change)+'</span></div>';el('ranking').append(row);
  }
  const rounds=[...new Set(teams.flatMap(t=>t.history.map(h=>h.round)))].sort((a,b)=>a-b);
  const chartHistory=t=>{const first=t.history[0];return first?.round===1&&Number.isFinite(first.assets.change)?[{round:0,assets:{value:first.assets.value-first.assets.change}},...t.history]:t.history;};const chartRounds=[...new Set(teams.flatMap(t=>chartHistory(t).map(h=>h.round)))].sort((a,b)=>a-b);
@@ -93,7 +105,7 @@ try{
      ]) {
        if (!value) continue;
        const node = document.createElement(tag);
-       node.textContent = value;
+       node.append(value);
        if (cls) node.className = cls;
        box.append(node);
      }
@@ -106,7 +118,7 @@ try{
    const namesOf = list => list.map(row => row.name).join(', ');
    const winners = winnersBy(({h}) => h.assets.change);
    const best = winners[0].h.assets.change;
-   card('🏆 Omgång ' + round + ' • Störst värdeförändring', namesOf(winners),
+   card('🏆 Omgång ' + round + ', störst värdeförändring', namesOf(winners),
      signed(best), 'Total förändring under omgången', best >= 0 ? 'up' : 'down');
    const leaders = winnersBy(({h}) => h.assets.value);
    const top = leaders[0].h.assets.value;
@@ -157,7 +169,11 @@ try{
    }
    const gain = Math.max(...unique.map(x => x.player.change));
    const picks = unique.filter(x => x.player.change === gain);
-   const title = picks.map(({player,owners}) => playerLabel(player) + ' (' + [...owners][0] + ')').join(', ');
+   const title = document.createDocumentFragment();
+   for (const [index, {player,owners}] of picks.entries()) {
+     if (index) title.append(document.createElement('br'));
+     title.append(playerName(player), ', ' + [...owners][0]);
+   }
    card(luckyTitle, title, signed(gain), picks.length === 1
      ? 'Störst värdeökning bland spelare som bara ett av lagen ägde.'
      : 'Delad förstaplats bland unika spelare. Värdeökningen gäller per spelare.', 'up');
@@ -189,11 +205,12 @@ try{
    const body = grid.createTBody();
    for (const player of [...players].sort((a,b) => b.change - a.change)) {
      const row = body.insertRow();
-     const values = [playerLabel(player) + (player.captain ? ' (kapten)' : ''), signed(player.change), fmt(player.value)];
+     const values = [playerName(player), signed(player.change), fmt(player.value)];
      values.forEach((value,i) => {
        const cell = row.insertCell();
        cell.dataset.label = headers[i];
-       cell.textContent = value;
+       cell.append(value);
+       if (i === 0 && player.captain) cell.append(' (kapten)');
      });
    }
    panel.append(grid);
@@ -210,7 +227,7 @@ try{
    if (complete) {
      for (const {team, players} of lists) {
        for (const player of players) {
-         if (!ownership.has(player.id)) ownership.set(player.id, {label:playerLabel(player), teams:new Set()});
+         if (!ownership.has(player.id)) ownership.set(player.id, {player, teams:new Set()});
          ownership.get(player.id).teams.add(team.name);
        }
      }
@@ -224,7 +241,7 @@ try{
      const changed = sorted.filter(player => player.change !== 0);
      function playerResult(player, prefix = '') {
        const row = add(card, 'p', '', 'player-result');
-       add(row, 'span', prefix + playerLabel(player) + (player.captain ? ' (C)' : ''));
+       add(row, 'span', prefix).append(playerName(player), player.captain ? ' (C)' : '');
        add(row, 'b', signed(player.change), player.change > 0 ? 'up' : 'down');
      }
      for (const player of changed) {
@@ -259,10 +276,10 @@ try{
      .sort((a,b) => b.teams.size - a.teams.size);
    add(shared,'h3','Gemensamma spelare');
    const teamList = new Intl.ListFormat('sv', {type:'conjunction'});
-   for (const player of common) {
+   for (const {player, teams: owners} of common) {
      const row = add(shared,'p','');
-     add(row,'strong',player.label);
-     row.append(' · ' + teamList.format(player.teams));
+     add(row,'strong',player.name);
+     row.append(countryLabel(player), ', ' + teamList.format(owners));
    }
    if (!common.length) add(shared,'p','Inga gemensamma spelare');
  }
