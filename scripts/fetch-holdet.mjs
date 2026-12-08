@@ -54,11 +54,17 @@ for (const round of rounds) {
   if (round < 1) continue;
   const { items } = await get('/games/634/rounds/' + round + '/players');
   const fixtures = matches.filter(m => m.round === round);
+  const matchCounts = new Map();
+  for (const match of fixtures) {
+    for (const id of [match.home, match.away]) {
+      if (id != null) matchCounts.set(id, (matchCounts.get(id) ?? 0) + 1);
+    }
+  }
   if (fixtures.every(m => m.home && m.away)) {
     const changed = new Set(items.filter(p => Number.isFinite(p.priceChange) && p.priceChange !== 0).map(p => p.teamId));
     for (const match of fixtures.filter(m => m.score)) {
       match.changedTeams = [match.home, match.away]
-        .filter(id => changed.has(id) && fixtures.filter(m => m.home === id || m.away === id).length === 1)
+        .filter(id => changed.has(id) && matchCounts.get(id) === 1)
         .map(id => schedule._embedded.teams[id].abbreviation);
     }
   }
@@ -78,7 +84,7 @@ for (const round of rounds) {
       if (!/^[A-Z]{3}$/.test(countryCode ?? '')) {
         throw new Error('Missing country code for national team ' + player.teamId);
       }
-      return { id: slot.playerId, name, countryCode, captain: slot.role === 'captain',
+      return { id: slot.playerId, name, countryCode, scheduledMatches:matchCounts.get(player.teamId), captain: slot.role === 'captain',
         value: player.price, change: player.priceChange };
     });
     console.log('Round %d, team %d: %d players', round, team.id, history.players.length);
