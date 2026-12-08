@@ -25,11 +25,12 @@ try{
  row.innerHTML='<strong>'+(i+1)+'</strong><div><a href="https://www.holdet.dk/da/fantasy/womens-euro-handball-2026/handball/fantasyteams/'+t.id+'">'+t.name+'</a><span class="sub">Omgång '+t.last.round+' • '+(i?fmt(leader-t.last.assets.value)+' efter':'Ledare')+'</span></div><div class="value">'+fmt(t.last.assets.value)+'<span class="sub '+(t.last.assets.change>=0?'up':'down')+'">'+signed(t.last.assets.change)+'</span></div>';el('ranking').append(row);
  }
  const rounds=[...new Set(teams.flatMap(t=>t.history.map(h=>h.round)))].sort((a,b)=>a-b);
- const vals=teams.flatMap(t=>t.history.map(h=>h.assets.value));const min=Math.min(...vals),max=Math.max(...vals);const x=r=>58+ (rounds.indexOf(r)/Math.max(1,rounds.length-1))*510;const y=v=>205-(v-min)/Math.max(1,max-min)*170;
+ const chartHistory=t=>{const first=t.history[0];return first?.round===1&&Number.isFinite(first.assets.change)?[{round:0,assets:{value:first.assets.value-first.assets.change}},...t.history]:t.history;};const chartRounds=[...new Set(teams.flatMap(t=>chartHistory(t).map(h=>h.round)))].sort((a,b)=>a-b);
+ const vals=teams.flatMap(t=>chartHistory(t).map(h=>h.assets.value));const min=Math.min(...vals),max=Math.max(...vals);const x=r=>58+ ((r-chartRounds[0])/Math.max(1,chartRounds.at(-1)-chartRounds[0]))*510;const y=v=>205-(v-min)/Math.max(1,max-min)*170;
  let svg='<svg viewBox="0 0 600 245" role="img" aria-label="Lagvärde per omgång">';
  for(let i=0;i<=4;i++){const v=min+(max-min)*i/4;svg+='<path d="M58 '+y(v)+' H568" stroke="#35465a"/><text x="0" y="'+(y(v)+4)+'" fill="#aabbd0" font-size="12">'+(v/1e6).toFixed(2)+'m</text>';}
- for(const r of rounds)svg+='<text x="'+x(r)+'" y="230" text-anchor="middle" fill="#aabbd0" font-size="12">'+r+'</text>';
- teams.forEach((t,i)=>{svg+='<polyline fill="none" stroke="'+colors[i]+'" stroke-width="3" points="'+t.history.map(h=>x(h.round)+','+y(h.assets.value)).join(' ')+'"/>';for(const h of t.history)svg+='<circle cx="'+x(h.round)+'" cy="'+y(h.assets.value)+'" r="4" fill="'+colors[i]+'"/>';const l=document.createElement('span');l.style.color=colors[i];l.textContent=t.name;el('legend').append(l);});el('chart').innerHTML=svg+'</svg>';
+ for(const r of chartRounds)svg+='<text x="'+x(r)+'" y="230" text-anchor="middle" fill="#aabbd0" font-size="12">'+r+'</text>';
+ teams.forEach((t,i)=>{svg+='<polyline fill="none" stroke="'+colors[i]+'" stroke-width="3" points="'+chartHistory(t).map(h=>x(h.round)+','+y(h.assets.value)).join(' ')+'"/>';for(const h of chartHistory(t))svg+='<circle cx="'+x(h.round)+'" cy="'+y(h.assets.value)+'" r="4" fill="'+colors[i]+'"/>';const l=document.createElement('span');l.style.color=colors[i];l.textContent=t.name;el('legend').append(l);});el('chart').innerHTML=svg+'</svg>';
  const select=el('round');
  for(const r of [...rounds].reverse()){const o=document.createElement('option');o.value=r;o.textContent='Omgång '+r;select.append(o);}
  const entries=r=>teams.map(t=>({name:t.name,h:t.history.find(h=>h.round===r),previous:t.history.filter(h=>h.round<r).at(-1)})).filter(t=>t.h);
