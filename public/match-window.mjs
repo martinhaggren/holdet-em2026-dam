@@ -16,3 +16,15 @@ export function matchWindowStart(now = new Date()) {
   const start = Date.parse(day + 'T' + firstStarts[day] + ':00Z');
   return now >= start ? start : null;
 }
+
+export function lastExpectedCheck(now = new Date()) {
+  const cutoff = 60 * 60 * 1000;
+  let latest = null;
+  for (const [day, time] of Object.entries(firstStarts)) {
+    const start = Date.parse(day + 'T' + time + ':00Z');
+    const end = Date.parse(day + 'T02:00:00Z') + 24 * cutoff;
+    const due = Math.min(now.getTime(), end) - cutoff;
+    if (due >= start) latest = Math.max(latest ?? 0, due);
+  }
+  return latest;
+}

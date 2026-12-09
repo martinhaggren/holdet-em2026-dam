@@ -60,3 +60,16 @@ jobs:
           exit 1
       - uses: actions/deploy-pages@v4
         id: deployment
+      - name: Verify the published snapshot
+        run: |
+          expected=$(node -p "require('./public/data/history.json').updatedAt")
+          for attempt in {1..12}; do
+            if curl -fsSL --max-time 15 "https://martinhaggren.github.io/holdet-em2026-dam/data/history.json?verify=$GITHUB_RUN_ID-$attempt" -o "$RUNNER_TEMP/live.json" &&
+               node -e "if (require(process.argv[1]).updatedAt !== process.argv[2]) process.exit(1)" "$RUNNER_TEMP/live.json" "$expected"; then
+              echo "Published Holdet snapshot: $expected"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "Published statistics did not match the deployment" >&2
+          exit 1
