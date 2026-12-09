@@ -28,3 +28,11 @@ export function lastExpectedCheck(now = new Date()) {
   }
   return latest;
 }
+
+export function nextMatchWindowStart(now = new Date()) {
+  for (const [day, time] of Object.entries(firstStarts)) {
+    const start = Date.parse(day + 'T' + time + ':00Z');
+    if (start > now.getTime()) return start;
+  }
+  return null;
+}
