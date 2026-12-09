@@ -20,8 +20,22 @@ jobs:
       active: ${{ steps.check.outputs.active }}
     steps:
       - uses: actions/checkout@v4
-      - id: check
+      - name: Kontrollera matchpass
+        id: check
         run: node --input-type=module -e "import { matchWindowStart } from './public/match-window.mjs'; console.log('active=' + (matchWindowStart() !== null))" >> "$GITHUB_OUTPUT"
+      - name: Logga start och senaste schemakörningar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ACTIVE: ${{ steps.check.outputs.active }}
+        run: |
+          {
+            echo "### Start av uppdateringsjobb"
+            echo "Startorsak: `$GITHUB_EVENT_NAME`. Kontroll utförd $(date -u +'%FT%TZ'). Aktivt matchpass: $ACTIVE."
+            echo
+            echo "Senaste schemalagda starter som GitHub har registrerat för detta arbetsflöde (UTC):"
+            echo
+            gh api "repos/$GITHUB_REPOSITORY/actions/workflows/update.yml/runs?event=schedule&branch=main&per_page=5" --jq '.workflow_runs[] | "- " + .created_at + " [körning " + (.run_number|tostring) + "](" + .html_url + ") " + (.conclusion // .status)' || echo "Schemakörningarnas historik kunde inte läsas."
+          } >> "$GITHUB_STEP_SUMMARY"
   deploy:
     needs: window
     if: needs.window.outputs.active == 'true' || github.event_name != 'schedule'
@@ -34,7 +48,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - if: needs.window.outputs.active == 'true'
+      - name: Hämta statistik från Holdet
+        id: holdet
+        if: needs.window.outputs.active == 'true'
         run: node scripts/fetch-holdet.mjs
       - name: Reuse the published statistics during the break
         if: needs.window.outputs.active != 'true'
@@ -64,6 +80,7 @@ jobs:
       - uses: actions/deploy-pages@v4
         id: deployment
       - name: Verify the published snapshot
+        id: verify
         run: |
           expected=$(node -p "require('./public/data/history.json').updatedAt")
           for attempt in {1..12}; do
@@ -76,3 +93,16 @@ jobs:
           done
           echo "Published statistics did not match the deployment" >&2
           exit 1
+      - name: Sammanfatta publiceringen
+        if: always()
+        env:
+          FETCH_RESULT: ${{ steps.holdet.outcome }}
+          DEPLOY_RESULT: ${{ steps.deployment.outcome }}
+          VERIFY_RESULT: ${{ steps.verify.outcome }}
+        run: |
+          {
+            echo "### Uppdateringens steg"
+            echo "- Hämtning från Holdet: $FETCH_RESULT"
+            echo "- Publicering på Pages: $DEPLOY_RESULT"
+            echo "- Återläsning av publicerad tidsstämpel: $VERIFY_RESULT"
+          } >> "$GITHUB_STEP_SUMMARY"

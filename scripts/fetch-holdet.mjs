@@ -1,17 +1,26 @@
-import { mkdir, writeFile } from 'node:fs/promises';
+import { appendFile, mkdir, writeFile } from 'node:fs/promises';
 
 const api = 'https://www.holdet.dk/api/fantasy';
 const teamIds = [7340645, 7340648, 7341080, 7341534];
 
 async function get(path) {
-  const response = await fetch(api + path, {
-    headers: { Accept: 'application/json' },
-    signal: AbortSignal.timeout(20000)
-  });
-  if (!response.ok) throw new Error(path + ': HTTP ' + response.status);
-  const data = await response.json();
-  if (data.pageInfo?.hasNextPage) throw new Error('Incomplete collection: ' + path);
-  return data;
+  const start = Date.now();
+  let status;
+  try {
+    const response = await fetch(api + path, {
+      headers: { Accept: 'application/json' },
+      signal: AbortSignal.timeout(20000)
+    });
+    status = response.status;
+    if (!response.ok) throw new Error('HTTP ' + status);
+    const data = await response.json();
+    if (data.pageInfo?.hasNextPage) throw new Error('Incomplete collection');
+    return data;
+  } catch (error) {
+    throw new Error('Holdet ' + path + ': ' + error.message, { cause: error });
+  } finally {
+    console.log(new Date().toISOString(), path, status ?? 'no HTTP response', Date.now() - start + ' ms');
+  }
 }
 
 const catalog = await get('/games/634/players');
@@ -92,3 +101,21 @@ for (const round of rounds) {
 }
 await mkdir('public/data', { recursive: true });
 await writeFile('public/data/history.json', JSON.stringify({ updatedAt: new Date().toISOString(), teams, matches }));
+
+if (process.env.GITHUB_STEP_SUMMARY) {
+  const now = Date.now();
+  const recent = matches.filter(match => {
+    const age = now - Date.parse(match.start);
+    return age >= 0 && age < 24 * 60 * 60 * 1000;
+  });
+  const lines = recent.map(match => [
+    match.id, match.label, match.status ?? 'saknas', match.score ?? 'saknas',
+    match.changedTeams.join(', ') || 'ingen säkert kopplad'
+  ].join(' | '));
+  await appendFile(process.env.GITHUB_STEP_SUMMARY, [
+    '### Holdets uppgifter för matcher med avkast senaste dygnet',
+    'Avläst ' + new Date(now).toISOString(), '',
+    'Match-ID | Match | Status hos Holdet | Slutresultat | Värdeförändring för',
+    '--- | --- | --- | --- | ---', ...lines, ''
+  ].join('\n'));
+}
