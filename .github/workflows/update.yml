@@ -43,7 +43,8 @@ jobs:
           curl --fail --silent --show-error --retry 2 https://martinhaggren.github.io/holdet-em2026-dam/data/history.json -o public/data/history.json
           node -e "const d = require('./public/data/history.json'); if (!d.teams?.length || !Date.parse(d.updatedAt)) process.exit(1)"
       - name: Export match windows for the independent watchdog
-        run: node --input-type=module -e "import { matchWindows } from './public/match-window.mjs'; import { writeFileSync } from 'node:fs'; writeFileSync('public/data/match-windows.json', JSON.stringify({ windows: matchWindows() }))"
+        run: |
+          node --input-type=module -e "import { matchWindows } from './public/match-window.mjs'; import { writeFileSync } from 'node:fs'; writeFileSync('public/data/match-windows.json', JSON.stringify({ windows: matchWindows() }))"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
