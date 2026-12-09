@@ -69,12 +69,14 @@ for (const round of rounds) {
       if (id != null) matchCounts.set(id, (matchCounts.get(id) ?? 0) + 1);
     }
   }
-  if (fixtures.every(m => m.home && m.away)) {
-    const changed = new Set(items.filter(p => Number.isFinite(p.priceChange) && p.priceChange !== 0).map(p => p.teamId));
-    for (const match of fixtures.filter(m => m.score)) {
-      match.changedTeams = [match.home, match.away]
-        .filter(id => changed.has(id) && matchCounts.get(id) === 1)
-        .map(id => schedule._embedded.teams[id].abbreviation);
+  const changed = new Set(items.filter(p => Number.isFinite(p.priceChange) && p.priceChange !== 0).map(p => p.teamId));
+  for (const match of fixtures) {
+    const participants = [match.home, match.away].filter(id => id != null);
+    match.roundChangedTeams = participants.filter(id => changed.has(id)).map(id => countryCodes.get(id)).filter(Boolean);
+    match.multipleMatchTeams = participants.filter(id => matchCounts.get(id) > 1).map(id => countryCodes.get(id)).filter(Boolean);
+    if (match.score && fixtures.every(m => m.home && m.away)) {
+      match.changedTeams = participants.filter(id => changed.has(id) && matchCounts.get(id) === 1)
+        .map(id => countryCodes.get(id)).filter(Boolean);
     }
   }
   if (round === 3) {
