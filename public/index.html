@@ -109,18 +109,19 @@ function render(root, d) {
      if (match.score) {
        const note = document.createElement('small');
        const participants = [match.home, match.away];
-        const multiple = participants.some(id => id != null && matches.filter(m => m.home === id || m.away === id).length > 1);
-        const codes = match.label.split(' mot ');
-        const changed = [...new Set(teams.flatMap(t => t.history.find(h => h.round === Number(select.value))?.players ?? [])
-          .filter(p => codes.includes(p.countryCode) && Number.isFinite(p.change) && p.change !== 0).map(p => p.countryCode))];
-        note.textContent = match.changedTeams?.length === 2
-          ? 'Värdeförändringar registrerade för båda landslagen.'
-          : multiple
-            ? (changed.length ? 'Värdeförändringar finns i omgången för ' + changed.join(' och ') + '. ' : '') +
-              'Flera matcher i omgången. Utfallet för just denna match kan inte särskiljas.'
-            : match.changedTeams?.length
-              ? 'Värdeförändring registrerad för ' + match.changedTeams.join(' och ') + '. Övrigt utfall ej verifierat.'
-              : 'Fantasyutfallet för matchen är ännu inte verifierat.';
+       const multiple = match.multipleMatchTeams?.length ?? participants.some(id => id != null && matches.filter(m => m.home === id || m.away === id).length > 1);
+       const codes = match.label.split(' mot ');
+       const changed = match.roundChangedTeams ?? [...new Set(teams.flatMap(t => t.history.find(h => h.round === Number(select.value))?.players ?? [])
+         .filter(p => codes.includes(p.countryCode) && Number.isFinite(p.change) && p.change !== 0).map(p => p.countryCode))];
+       const confirmed = match.changedTeams ?? [];
+       const parts = [];
+       if (confirmed.length) parts.push('Värdeförändring kopplad till matchen för ' + confirmed.join(' och ') + '.');
+       const aggregateOnly = changed.filter(code => !confirmed.includes(code));
+       if (aggregateOnly.length) parts.push('Värdeförändringar finns i omgången för ' + aggregateOnly.join(' och ') + '.');
+       if (confirmed.length < 2) parts.push(multiple
+         ? 'Flera matcher i omgången. Hela fantasyutfallet för just denna match kan inte särskiljas.'
+         : 'Hela fantasyutfallet för matchen är ännu inte verifierat.');
+       note.textContent = parts.join(' ');
        row.append(note);
      }
      list.append(row);
