@@ -110,7 +110,7 @@ try{
      row.append(time, name, status);
      if (match.score) {
        const note = document.createElement('small');
-       note.textContent = match.changedTeams.length ? 'Värdeförändring registrerad för spelare i ' + match.changedTeams.join(' och ') + '.' : 'Fantasyutfallet för just denna match är obekräftat.';
+       note.textContent = match.changedTeams.length ? 'Värdeförändring registrerad för spelare i ' + match.changedTeams.join(' och ') + '.' : 'Väntar på värdeförändring för matchen.';
        row.append(note);
      }
      list.append(row);
