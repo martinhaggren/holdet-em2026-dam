@@ -36,3 +36,10 @@ export function nextMatchWindowStart(now = new Date()) {
   }
   return null;
 }
+
+export function matchWindows() {
+  return Object.entries(firstStarts).map(([day, time]) => ({
+    start: Date.parse(day + 'T' + time + ':00Z'),
+    end: Date.parse(day + 'T02:00:00Z') + 24 * 60 * 60 * 1000
+  }));
+}
