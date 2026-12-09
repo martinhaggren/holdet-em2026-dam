@@ -33,11 +33,6 @@ const teams = await Promise.all(teamIds.map(async id => {
 
 // Match scores and player values arrive independently. Keep their evidence separate.
 const schedule = await get('/schedules/634');
-// Independently verified final scores, used until Holdet reports the result.
-const verifiedResults = {
-  50873: { score: '29–35', source: 'WP SportoweFakty',
-    url: 'https://sportowefakty.wp.pl/pilka-reczna/1288426/polki-nie-daly-sie-zaskoczyc-cenna-wygrana-na-me' }
-};
 const matches = schedule.events.map(id => {
   const event = schedule._embedded.events[id];
   const start = Date.parse(event.start);
@@ -48,12 +43,10 @@ const matches = schedule.events.map(id => {
   const teamCode = id => schedule._embedded.teams[id]?.abbreviation;
   const result = [event.properties?.homeScore, event.properties?.awayScore];
   const reported = event.status === 'finished' && result.every(n => n != null && /^\d+$/.test(String(n)));
-  const fallback = reported ? null : verifiedResults[id];
   const label = event.name.split('|')[0].trim();
   return {id, round:index + 1, start:event.start, home, away,
     label:home && away ? teamCode(home) + ' mot ' + teamCode(away) : label,
-    score:reported ? result.join('–') : fallback?.score ?? null,
-    scoreSource:fallback?.source, scoreUrl:fallback?.url, status:event.status, changedTeams:[]};
+    score:reported ? result.join('–') : null, status:event.status, changedTeams:[]};
 });
 
 const rounds = new Set(teams.flatMap(team => team.history.map(h => h.round)));
