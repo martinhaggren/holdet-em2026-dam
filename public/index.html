@@ -108,7 +108,19 @@ function render(root, d) {
      row.append(time, name, status);
      if (match.score) {
        const note = document.createElement('small');
-       note.textContent = match.changedTeams.length ? 'Värdeförändring registrerad för spelare i ' + match.changedTeams.join(' och ') + '.' : 'Väntar på värdeförändring för matchen.';
+       const participants = [match.home, match.away];
+        const multiple = participants.some(id => id != null && matches.filter(m => m.home === id || m.away === id).length > 1);
+        const codes = match.label.split(' mot ');
+        const changed = [...new Set(teams.flatMap(t => t.history.find(h => h.round === Number(select.value))?.players ?? [])
+          .filter(p => codes.includes(p.countryCode) && Number.isFinite(p.change) && p.change !== 0).map(p => p.countryCode))];
+        note.textContent = match.changedTeams?.length === 2
+          ? 'Värdeförändringar registrerade för båda landslagen.'
+          : multiple
+            ? (changed.length ? 'Värdeförändringar finns i omgången för ' + changed.join(' och ') + '. ' : '') +
+              'Flera matcher i omgången. Utfallet för just denna match kan inte särskiljas.'
+            : match.changedTeams?.length
+              ? 'Värdeförändring registrerad för ' + match.changedTeams.join(' och ') + '. Övrigt utfall ej verifierat.'
+              : 'Fantasyutfallet för matchen är ännu inte verifierat.';
        row.append(note);
      }
      list.append(row);
@@ -347,7 +359,7 @@ function updateStatus() {
  const delayed = shownAt && lastExpectedCheck() > shownAt;
  warning.textContent = failed
    ? (shownAt ? 'Kunde inte kontrollera om ny statistik finns. Visar senast hämtade uppgifter.' : 'Statistiken kunde inte hämtas. Ett nytt försök görs automatiskt.')
-   : delayed ? 'Uppdateringen är försenad. Siffrorna kan vara inaktuella.' : '';
+   : delayed ? 'Ingen ny hämtning har publicerats efter senaste förväntade uppdatering. Visar senast hämtade statistik.' : '';
  warning.hidden = !warning.textContent;
  el('status').textContent = shownAt ? 'Senast hämtat från Holdet: ' +
    new Date(shownAt).toLocaleString('sv-SE', {timeZone:'Europe/Stockholm'}) : 'Inväntar statistik.';
