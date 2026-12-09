@@ -77,6 +77,15 @@ for (const round of rounds) {
         .map(id => schedule._embedded.teams[id].abbreviation);
     }
   }
+  if (round === 3) {
+    const target = items.filter(p => ['FRO', 'POL'].includes(countryCodes.get(p.teamId)));
+    console.log('Round 3 FRO/POL API evidence:', JSON.stringify(target.map(p => ({
+      playerId:p.playerId, name:names.get(p.personId), teamId:p.teamId,
+      country:countryCodes.get(p.teamId), price:p.price, priceChange:p.priceChange
+    }))));
+    console.log('Round 3 FRO/POL match evidence:', JSON.stringify(fixtures.filter(m =>
+      [m.home,m.away].some(id => ['FRO','POL'].includes(countryCodes.get(id))))));
+  }
   const stats = new Map(items.map(p => [p.playerId, p]));
   if (stats.size !== items.length) throw new Error('Duplicate round player: ' + round);
   for (const team of teams) {
