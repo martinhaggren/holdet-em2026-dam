@@ -24,9 +24,16 @@ const names={7340645:'Snowdropperz',7340648:'HagusBagus',7341080:'PeZa',7341534:
 const colors=['#80e1ad','#f9b76b','#81b7ff','#e3a1ff'];
 const countryLabel = player => player.countryCode ? ' (' + player.countryCode + ')' : '';
 const playerLabel = player => player.name + countryLabel(player);
-function playerName(player) {
+function playerName(player, showAvailability = false) {
   const name = document.createDocumentFragment();
-  name.append(player.name);
+  if (showAvailability && player.isOut === true) {
+    const out = document.createElement('s');
+    out.textContent = player.name;
+    out.title = 'Markerad som ute av Holdet';
+    name.append(out);
+  } else {
+    name.append(player.name);
+  }
   if (player.countryCode) {
     const code = document.createElement('span');
     code.className = 'country-code';
@@ -257,7 +264,7 @@ function render(root, d) {
    const body = grid.createTBody();
    for (const player of [...players].sort((a,b) => b.change - a.change)) {
      const row = body.insertRow();
-     const values = [playerName(player), signed(player.change), fmt(player.value)];
+     const values = [playerName(player, round === rounds.at(-1)), signed(player.change), fmt(player.value)];
      values.forEach((value,i) => {
        const cell = row.insertCell();
        cell.dataset.label = headers[i];
