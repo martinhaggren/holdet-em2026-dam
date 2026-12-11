@@ -113,7 +113,7 @@ function render(root, d) {
      const status = document.createElement('span');
      status.textContent = match.score ? '✓ ' + match.score : Date.now() < Date.parse(match.start) ? 'Kommande' : 'Inväntar slutresultat';
      row.append(time, name, status);
-     if (match.score) {
+     if (match.score || Date.now() >= Date.parse(match.start)) {
        const note = document.createElement('small');
        const participants = [match.home, match.away];
        const multiple = match.multipleMatchTeams?.length ?? participants.some(id => id != null && matches.filter(m => m.home === id || m.away === id).length > 1);
