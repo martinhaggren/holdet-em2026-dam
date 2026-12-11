@@ -50,10 +50,10 @@ jobs:
           node-version: '22'
       - name: Hämta statistik från Holdet
         id: holdet
-        if: needs.window.outputs.active == 'true'
+        if: needs.window.outputs.active == 'true' || github.event_name == 'workflow_dispatch'
         run: node scripts/fetch-holdet.mjs
       - name: Reuse the published statistics during the break
-        if: needs.window.outputs.active != 'true'
+        if: needs.window.outputs.active != 'true' && github.event_name != 'workflow_dispatch'
         run: |
           mkdir -p public/data
           curl --fail --silent --show-error --retry 2 https://martinhaggren.github.io/holdet-em2026-dam/data/history.json -o public/data/history.json
