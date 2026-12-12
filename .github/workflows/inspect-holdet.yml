@@ -1,0 +1,38 @@
+name: Inspect Holdet frontend
+on:
+  push:
+    paths:
+      - '.github/workflows/inspect-holdet.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Inspect public frontend assets
+        run: |
+          node --input-type=module <<'JS'
+          const url = 'https://www.holdet.dk/da/fantasy/womens-euro-handball-2026/handball/fantasyteams/7340645';
+          async function get(url) {
+            const r = await fetch(url,{signal:AbortSignal.timeout(20000),headers:{'User-Agent':'Mozilla/5.0'}});
+            const body=await r.text();
+            console.log('HTTP',r.status,r.url,body.length);
+            return {url:r.url,body};
+          }
+          const page=await get(url);
+          const scripts=[...new Set([...page.body.matchAll(/<script[^>]+src=["']([^"']+)/gi)].map(m=>new URL(m[1],page.url).href))];
+          console.log('Scripts',JSON.stringify(scripts));
+          console.log('HTML prefix',page.body.slice(0,1200));
+          for(const script of scripts.slice(0,25)){
+            try{
+              const {body}=await get(script);
+              const hits=[...body.matchAll(/.{0,100}(?:priceChange|pointsChange|\/api\/fantasy|eventId|matchId|playerStatistics|rounds\/|settled|calculated).{0,120}/gi)].map(m=>m[0]);
+              console.log('Evidence',script,JSON.stringify([...new Set(hits)].slice(0,60)));
+            }catch(e){console.log('Asset error',script,e.message);}
+          }
+          JS
