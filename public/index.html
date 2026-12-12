@@ -16,7 +16,7 @@ main{max-width:1120px;width:100%;min-width:0}section,.scroll,#chart{min-width:0;
 .picker-buttons button{font:inherit;cursor:pointer;border:1px solid #52647a;border-radius:20px;padding:7px 15px}
 .picker-buttons button[aria-pressed=true]{background:#a9d8ff;color:#101b2c;font-weight:700}
 .picker-mobile{display:none}
-@media(max-width:760px){.picker-mobile{display:block}.picker-buttons{display:none}}@media(max-width:600px){#highlights{grid-template-columns:1fr}}#analysis .insight strong{font-size:17px;line-height:1.3}#analysis .metric{font-size:clamp(18px,2vw,21px)}.selected-round{display:inline-block;color:#b6c8da;font-size:13px;font-weight:500;white-space:nowrap;margin-left:.4em}.picker-mobile label{display:block;color:#becfe2;font-size:14px;margin-bottom:6px}.picker-mobile select{width:100%;appearance:none;border:1px solid #637d99;border-radius:10px;padding:10px 38px 10px 12px;background-color:#20354b;background-image:linear-gradient(45deg,transparent 50%,#c9d9e8 50%),linear-gradient(135deg,#c9d9e8 50%,transparent 50%);background-size:6px 6px;background-position:calc(100% - 19px) center,calc(100% - 13px) center;background-repeat:no-repeat}.picker-mobile select:focus-visible,.picker-buttons button:focus-visible{outline:2px solid #a9d8ff;outline-offset:3px}.country-code{font-weight:400}#match-list summary{font-weight:650}#match-count{font-weight:400}#fixtures{list-style:none;padding:0;margin:0}#fixtures li{display:grid;grid-template-columns:9em 1fr auto;gap:4px 12px;border-top:1px solid #35465a;padding:10px 0}#fixtures small{grid-column:2/-1}#fixtures time{color:#b6c8da}@media(max-width:600px){#fixtures li{grid-template-columns:1fr auto}#fixtures time,#fixtures small{grid-column:1/-1}}.match-count,#highlights .match-count{display:inline-block;margin:0 0 0 .4em;padding:1px 5px;border:1px solid #57677b;border-radius:4px;color:#c6d9ec;font-size:11px;font-weight:400;white-space:nowrap}#freshness{background:#372d20;border-left:3px solid #ecb866;padding:10px 14px;color:#ffe4af}#transfer-window{background:#203b35;border-left:3px solid #80e1ad;padding:10px 14px;color:#d4f5e5}</style><main><small>Holdet - hur går det för oss?</small><h1>EM Damer 2026</h1><p id="transfer-window" role="status" hidden></p><p id="freshness" role="status" hidden></p><section><h2>Ställningen</h2><div id="ranking"></div></section><section><h2>Utveckling per omgång</h2><div id="chart"></div><div class="legend" id="legend"></div></section><section><h2>Välj omgång</h2><p>Valet gäller omgångens analys, lagens omgångsresultat, individuell spelarstatistik och omgångens guldklimpar.</p><div id="round-picker-mobile" class="picker-mobile"><label for="round">Omgång</label><select id="round"></select></div><div id="round-buttons" class="picker-buttons" role="group" aria-label="Omgång"></div><p id="double-note" hidden></p><details id="match-list"><summary>Omgångens matcher <small id="match-count"></small></summary><p>Bocken visar att Holdet har rapporterat slutresultatet. Spelarvärden uppdateras separat och redovisas per omgång.</p><ul id="fixtures"></ul></details></section><section><h2>Omgångens analys <small class="selected-round"></small></h2><div id="analysis"></div></section><section><h2>Omgång för omgång <small class="selected-round"></small></h2><div id="roundstats" class="scroll"></div><details><summary>Alla omgångar och placeringar</summary><div id="allrounds" class="scroll"></div></details></section><section><h2>Individuell spelarstatistik <small class="selected-round"></small></h2><div id="team-picker-mobile" class="picker-mobile"><label for="player-team">Välj lag</label><select id="player-team"></select></div><div id="team-buttons" class="picker-buttons" role="group" aria-label="Välj lag"></div><div id="player-stats" class="scroll"></div><p>Värdeförändringen gäller vald omgång. Kaptenbonusen visas i lagets omgångsstatistik.</p></section><section><h2>Omgångens guldklimpar <small class="selected-round"></small></h2><p>Värdeförändring exklusive kaptensbonus. C = kapten.</p><div id="highlights"></div><div id="shared-players"></div></section><p>Statistik från Holdet.dk.</p><p id="status">Hämtar statistik…</p></main>
+@media(max-width:760px){.picker-mobile{display:block}.picker-buttons{display:none}}@media(max-width:600px){#highlights{grid-template-columns:1fr}}#analysis .insight strong{font-size:17px;line-height:1.3}#analysis .metric{font-size:clamp(18px,2vw,21px)}.selected-round{display:inline-block;color:#b6c8da;font-size:13px;font-weight:500;white-space:nowrap;margin-left:.4em}.picker-mobile label{display:block;color:#becfe2;font-size:14px;margin-bottom:6px}.picker-mobile select{width:100%;appearance:none;border:1px solid #637d99;border-radius:10px;padding:10px 38px 10px 12px;background-color:#20354b;background-image:linear-gradient(45deg,transparent 50%,#c9d9e8 50%),linear-gradient(135deg,#c9d9e8 50%,transparent 50%);background-size:6px 6px;background-position:calc(100% - 19px) center,calc(100% - 13px) center;background-repeat:no-repeat}.picker-mobile select:focus-visible,.picker-buttons button:focus-visible{outline:2px solid #a9d8ff;outline-offset:3px}.country-code{font-weight:400}#match-list summary{font-weight:650}#match-count{font-weight:400}#fixtures{list-style:none;padding:0;margin:0}#fixtures li{display:grid;grid-template-columns:9em 1fr auto;gap:4px 12px;border-top:1px solid #35465a;padding:10px 0}#fixtures small{grid-column:2/-1}#fixtures time{color:#b6c8da}@media(max-width:600px){#fixtures li{grid-template-columns:1fr auto}#fixtures time,#fixtures small{grid-column:1/-1}}.match-count,#highlights .match-count{display:inline-block;margin:0 0 0 .4em;padding:1px 5px;border:1px solid #57677b;border-radius:4px;color:#c6d9ec;font-size:11px;font-weight:400;white-space:nowrap}#freshness{background:#372d20;border-left:3px solid #ecb866;padding:10px 14px;color:#ffe4af}#transfer-window{background:#203b35;border-left:3px solid #80e1ad;padding:10px 14px;color:#d4f5e5}</style><main><small>Holdet - hur går det för oss?</small><h1>EM Damer 2026</h1><p id="transfer-window" role="status" hidden></p><p id="freshness" role="status" hidden></p><section><h2>Ställningen</h2><div id="ranking"></div></section><section><h2>Utveckling per omgång</h2><div id="chart"></div><div class="legend" id="legend"></div></section><section><h2>Välj omgång</h2><p>Valet gäller omgångens analys, lagens omgångsresultat, individuell spelarstatistik och omgångens guldklimpar.</p><div id="round-picker-mobile" class="picker-mobile"><label for="round">Omgång</label><select id="round"></select></div><div id="round-buttons" class="picker-buttons" role="group" aria-label="Omgång"></div><details id="match-list"><summary>Omgångens matcher <small id="match-count"></small></summary><ul id="fixtures"></ul></details></section><section><h2>Omgångens analys <small class="selected-round"></small></h2><div id="analysis"></div></section><section><h2>Omgång för omgång <small class="selected-round"></small></h2><div id="roundstats" class="scroll"></div><details><summary>Alla omgångar och placeringar</summary><div id="allrounds" class="scroll"></div></details></section><section><h2>Individuell spelarstatistik <small class="selected-round"></small></h2><div id="team-picker-mobile" class="picker-mobile"><label for="player-team">Välj lag</label><select id="player-team"></select></div><div id="team-buttons" class="picker-buttons" role="group" aria-label="Välj lag"></div><div id="player-stats" class="scroll"></div><p>Värdeförändringen gäller vald omgång. Kaptenbonusen visas i lagets omgångsstatistik.</p></section><section><h2>Omgångens guldklimpar <small class="selected-round"></small></h2><p>Värdeförändring exklusive kaptensbonus. C = kapten.</p><div id="highlights"></div><div id="shared-players"></div></section><p>Statistik från Holdet.dk.</p><p id="status">Hämtar statistik…</p></main>
 <script type="module">
 import { matchWindowStart, nextMatchWindowStart } from './match-window.mjs';
 const teamNames={7340645:'Snowdropperz',7340648:'Rutinerede Stenhuggere',7341080:'Team PeZ',7341534:'Triumfsikre Bladsmørere'}; // Verified public Holdet page titles, 2026-12-08
@@ -140,12 +140,6 @@ function render(root, d) {
    list.replaceChildren();
    const matches = (d.matches ?? []).filter(m => m.round === Number(select.value)).sort((a,b)=>a.start.localeCompare(b.start));
    el('match-count').textContent = matches.length ? '(' + matches.filter(m=>m.score).length + ' av ' + matches.length + ' slutresultat)' : '';
-   const multi = new Set(teams.flatMap(t => t.history.find(h => h.round === Number(select.value))?.players ?? [])
-     .filter(p => p.scheduledMatches > 1).map(p => p.countryCode));
-   const note = el('double-note');
-   note.hidden = multi.size === 0;
-   note.textContent = multi.size ? 'Flera matcher i omgången för ' + [...multi].sort().join(', ') +
-     '. Spelarnas värdeförändring gäller hela omgången, även medan matcher återstår.' : '';
    if (!matches.length) list.textContent = 'Matchuppgifter saknas för omgången.';
    for (const match of matches) {
      const row = document.createElement('li');
@@ -155,30 +149,18 @@ function render(root, d) {
      const name = document.createElement('strong');
      name.textContent = match.label;
      const status = document.createElement('span');
-     status.textContent = match.score ? '✓ ' + match.score : Date.now() < Date.parse(match.start) ? 'Kommande' : 'Inväntar slutresultat';
+     status.textContent = match.score ?? (Date.now() < Date.parse(match.start) ? 'Kommande' : 'Inväntar slutresultat');
+     if (match.score && match.valuesConfirmed === true) {
+       const check = document.createElement('span');
+       check.textContent = '✓ ';
+       check.style.color = '#80e1ad';
+       check.setAttribute('aria-label','Värdeförändringar verifierade');
+       status.prepend(check);
+     }
      row.append(time, name, status);
-     if (match.score || Date.now() >= Date.parse(match.start)) {
+     if (match.score && match.valuesConfirmed !== true) {
        const note = document.createElement('small');
-       const participants = [match.home, match.away];
-       const multiple = match.multipleMatchTeams?.length ?? participants.some(id => id != null && matches.filter(m => m.home === id || m.away === id).length > 1);
-       const codes = match.label.split(' mot ');
-       const changed = match.roundChangedTeams ?? [...new Set(teams.flatMap(t => t.history.find(h => h.round === Number(select.value))?.players ?? [])
-         .filter(p => codes.includes(p.countryCode) && Number.isFinite(p.change) && p.change !== 0).map(p => p.countryCode))];
-       const confirmed = match.changedTeams ?? [];
-       const parts = [];
-       const aggregateOnly = changed.filter(code => !confirmed.includes(code));
-       if (confirmed.length >= 2) {
-         parts.push('Spelarnas värdeförändringar är registrerade för båda landslagen.');
-       } else if (confirmed.length) {
-         parts.push('Spelarnas värdeförändringar är delvis registrerade. Registrerade för ' + confirmed.join(' och ') + '.');
-       } else if (match.score && !aggregateOnly.length) {
-         parts.push('Inväntar spelarnas värdeförändringar.');
-       }
-       if (aggregateOnly.length) parts.push('Värdeförändringar finns i omgången för ' + aggregateOnly.join(' och ') + '.');
-       if (multiple && confirmed.length < 2) parts.push('Värdeförändringarna redovisas för hela omgången.');
-       if (!multiple && aggregateOnly.length && confirmed.length < 2) parts.push('Värdeförändringarna för matchen är ännu inte verifierade.');
-       note.hidden = parts.length === 0;
-       note.textContent = parts.join(' ');
+       note.textContent = 'Inväntar värdeförändringar från Holdet.';
        row.append(note);
      }
      list.append(row);
@@ -236,7 +218,7 @@ function render(root, d) {
    const winners = winnersBy(({h}) => h.assets.change);
    const best = winners[0].h.assets.change;
    const roundMatches = (d.matches ?? []).filter(m => m.round === round);
-   const roundComplete = roundMatches.length > 0 && roundMatches.every(m => m.score && (m.changedTeams?.length ?? 0) >= 2);
+   const roundComplete = roundMatches.length > 0 && roundMatches.every(m => m.score && m.valuesConfirmed === true);
    card(roundComplete ? '🏆 Omgångens vinnare' : '🏆 Omgångens vinnare hittills', namesOf(winners),
      signed(best), 'Total förändring under omgången', best >= 0 ? 'up' : 'down');
    const leaders = winnersBy(({h}) => h.assets.value);
