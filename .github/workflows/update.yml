@@ -2,8 +2,6 @@ name: Update fantasy dashboard
 on:
   push:
     branches: [main]
-  schedule:
-    - cron: '0,30 * * * *'
   workflow_dispatch:
 permissions:
   contents: read
@@ -14,31 +12,7 @@ concurrency:
   group: pages
   cancel-in-progress: false
 jobs:
-  window:
-    runs-on: ubuntu-latest
-    outputs:
-      active: ${{ steps.check.outputs.active }}
-    steps:
-      - uses: actions/checkout@v4
-      - name: Kontrollera matchpass
-        id: check
-        run: node --input-type=module -e "import { matchWindowStart } from './public/match-window.mjs'; console.log('active=' + (matchWindowStart() !== null))" >> "$GITHUB_OUTPUT"
-      - name: Logga start och senaste schemakörningar
-        env:
-          GH_TOKEN: ${{ github.token }}
-          ACTIVE: ${{ steps.check.outputs.active }}
-        run: |
-          {
-            echo "### Start av uppdateringsjobb"
-            echo "Startorsak: `$GITHUB_EVENT_NAME`. Kontroll utförd $(date -u +'%FT%TZ'). Aktivt matchpass: $ACTIVE."
-            echo
-            echo "Senaste schemalagda starter som GitHub har registrerat för detta arbetsflöde (UTC):"
-            echo
-            gh api "repos/$GITHUB_REPOSITORY/actions/workflows/update.yml/runs?event=schedule&branch=main&per_page=5" --jq '.workflow_runs[] | "- " + .created_at + " [körning " + (.run_number|tostring) + "](" + .html_url + ") " + (.conclusion // .status)' || echo "Schemakörningarnas historik kunde inte läsas."
-          } >> "$GITHUB_STEP_SUMMARY"
   deploy:
-    needs: window
-    if: needs.window.outputs.active == 'true' || github.event_name != 'schedule'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -50,10 +24,10 @@ jobs:
           node-version: '22'
       - name: Hämta statistik från Holdet
         id: holdet
-        if: needs.window.outputs.active == 'true' || github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'workflow_dispatch'
         run: node scripts/fetch-holdet.mjs
-      - name: Reuse the published statistics during the break
-        if: needs.window.outputs.active != 'true' && github.event_name != 'workflow_dispatch'
+      - name: Reuse published statistics on code changes
+        if: github.event_name != 'workflow_dispatch'
         run: |
           mkdir -p public/data
           curl --fail --silent --show-error --retry 2 https://martinhaggren.github.io/holdet-em2026-dam/data/history.json -o public/data/history.json
