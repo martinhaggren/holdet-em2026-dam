@@ -259,6 +259,18 @@ function render(root, d) {
          increase > 0 ? 'up' : '');
      }
    } else card(chase, 'Jämförelse saknas', '', 'Alla lag behöver ett lagvärde från föregående omgång.');
+   const captainTitle = '🎯 Omgångens kaptensval';
+   if (rows.every(({h}) => Number.isFinite(h.assets.captainBonus) && h.players?.filter(p => p.captain).length === 1)) {
+     const captainWinners = winnersBy(({h}) => h.assets.captainBonus);
+     const bonus = captainWinners[0].h.assets.captainBonus;
+     const rankedBonuses = rows.map(({h}) => h.assets.captainBonus).sort((a,b) => b-a);
+     const captainNames = [...new Set(captainWinners.map(({h}) => h.players.find(p => p.captain).name))].filter(Boolean);
+     const detail = (captainNames.length ? 'Kaptensbonus från ' + captainNames.join(', ') + '. ' : '') +
+       (captainWinners.length > 1 ? 'Delat bästa kaptensval.' : rankedBonuses.length > 1 ? fmt(bonus - rankedBonuses[1]) + ' mer än näst bästa kaptensval.' : '');
+     card(captainTitle, namesOf(captainWinners), signed(bonus), detail, bonus > 0 ? 'up' : bonus < 0 ? 'down' : '');
+   } else {
+     card(captainTitle, 'Inväntar kaptensdata för alla lag', '', '');
+   }
    const luckyTitle = 'Omgångens genidrag';
    if (!rows.every(({h}) => h.players?.length && h.players.every(p => Number.isFinite(p.change)))) {
      card(luckyTitle, 'Inväntar spelardata för alla lag', '', '');
