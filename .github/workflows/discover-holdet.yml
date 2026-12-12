@@ -1,8 +1,6 @@
 name: Verify published player statistics
 on:
   workflow_dispatch:
-  push:
-    paths: ['.github/workflows/discover-holdet.yml']
 permissions:
   contents: read
 jobs:
