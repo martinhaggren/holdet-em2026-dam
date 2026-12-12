@@ -59,11 +59,22 @@ const matches = schedule.events.map(id => {
     score:reported ? result.join('–') : null, status:event.status, changedTeams:[]};
 });
 
+// Inspect raw event metadata and repeated participants without changing published data.
+for (const round of new Set(matches.map(m => m.round))) {
+  const fixtures = matches.filter(m => m.round === round);
+  const counts = new Map();
+  for (const m of fixtures) for (const id of [m.home,m.away]) if (id != null) counts.set(id,(counts.get(id) ?? 0)+1);
+  console.log('Schedule round evidence', JSON.stringify({round, repeated:[...counts].filter(([,n])=>n>1).map(([id,n])=>({team:countryCodes.get(id),n})), fixtures:fixtures.map(m=>({id:m.id,label:m.label,start:m.start,knownParticipants:!!(m.home&&m.away)}))}));
+}
+console.log('Raw event metadata evidence', JSON.stringify(matches.filter(m=>m.score).slice(-4).map(m=>schedule._embedded.events[m.id])));
+console.log('Schedule link metadata', JSON.stringify(schedule._links ?? {}));
+
 const rounds = new Set(teams.flatMap(team => team.history.map(h => h.round)));
 const latestRound = Math.max(...rounds);
 for (const round of rounds) {
   if (round < 1) continue;
   const { items } = await get('/games/634/rounds/' + round + '/players');
+  if (round === latestRound) console.log('Round player metadata evidence', JSON.stringify(items.slice(0,2)));
   const fixtures = matches.filter(m => m.round === round);
   const matchCounts = new Map();
   for (const match of fixtures) {
