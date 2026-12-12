@@ -1,8 +1,5 @@
 name: Inspect Holdet frontend
 on:
-  push:
-    paths:
-      - '.github/workflows/inspect-holdet.yml'
   workflow_dispatch:
 permissions:
   contents: read
