@@ -59,4 +59,18 @@ jobs:
               console.log('Match comparison',JSON.stringify({id:e.id,name:e.name,status:e.status,start:e.start,keys:Object.keys(response),count:response.items?.length,zero:response.items?.filter(p=>p.score===0).length,total:response.items?.reduce((a,p)=>a+p.score,0)}));
             }catch(err){console.log('Comparison error',e.id,err.message);}
           }
+          const catalog=JSON.parse((await get(base+'/games/634/players')).body);
+          const personToPlayer=new Map(catalog.items.map(p=>[p.personId,p.playerId]));
+          for(let round=3;round<=5;round++){
+            const window=schedule.rounds[round-1];
+            const fixtures=Object.values(schedule._embedded.events).filter(e=>Date.parse(e.start)>=Date.parse(window.close)&&Date.parse(e.start)<Date.parse(window.end));
+            const totals=new Map();
+            for(const e of fixtures){
+              const data=JSON.parse((await get(base+'/games/634/events/'+e.id+'/scoring-summary')).body);
+              for(const p of data.items??[])totals.set(p.personId,(totals.get(p.personId)??0)+p.score);
+            }
+            const data=JSON.parse((await get(base+'/games/634/rounds/'+round+'/players')).body);
+            const mismatches=data.items.filter(p=>(totals.get(p.personId)??0)!==p.priceChange);
+            console.log('Reconciliation',JSON.stringify({round,fixtures:fixtures.length,scoredPersons:totals.size,players:data.items.length,mismatches:mismatches.length,examples:mismatches.slice(0,8)}));
+          }
           JS
