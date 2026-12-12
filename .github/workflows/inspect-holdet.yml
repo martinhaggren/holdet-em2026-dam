@@ -51,4 +51,12 @@ jobs:
             const {body}=await get(base+p);
             console.log('Summary evidence',p,body.slice(0,24000));
           }
+          const schedule=JSON.parse((await get(base+'/schedules/634')).body);
+          const events=Object.values(schedule._embedded.events).filter(e=>e.start>='2026-12-07'&&e.start<'2026-12-15');
+          for(const e of events){
+            try{
+              const response=JSON.parse((await get(base+'/games/634/events/'+e.id+'/scoring-summary')).body);
+              console.log('Match comparison',JSON.stringify({id:e.id,name:e.name,status:e.status,start:e.start,keys:Object.keys(response),count:response.items?.length,zero:response.items?.filter(p=>p.score===0).length,total:response.items?.reduce((a,p)=>a+p.score,0)}));
+            }catch(err){console.log('Comparison error',e.id,err.message);}
+          }
           JS
