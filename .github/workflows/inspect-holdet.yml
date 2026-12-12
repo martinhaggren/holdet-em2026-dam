@@ -17,7 +17,7 @@ jobs:
       - name: Inspect public frontend assets
         run: |
           node --input-type=module <<'JS'
-          const url = 'https://www.holdet.dk/da/fantasy/womens-euro-handball-2026/handball/fantasyteams/7340645';
+          const url = 'https://www.holdet.dk/da/fantasy/womens-euro-handball-2026/handball/events/50880';
           async function get(url) {
             const r = await fetch(url,{signal:AbortSignal.timeout(20000),headers:{'User-Agent':'Mozilla/5.0'}});
             const body=await r.text();
@@ -27,11 +27,11 @@ jobs:
           const page=await get(url);
           const scripts=[...new Set([...page.body.matchAll(/<script[^>]+src=["']([^"']+)/gi)].map(m=>new URL(m[1],page.url).href))];
           console.log('Scripts',JSON.stringify(scripts));
-          console.log('HTML prefix',page.body.slice(0,1200));
-          for(const script of scripts.slice(0,25)){
+          console.log('HTML evidence',JSON.stringify([...page.body.matchAll(/.{0,100}(?:priceChange|pointsChange|playerStatistics|eventStatistics|calculated|50880|værdistigning|værdiforandring).{0,150}/gi)].map(m=>m[0]).slice(0,100)));
+          for(const script of scripts.slice(0,80)){
             try{
               const {body}=await get(script);
-              const hits=[...body.matchAll(/.{0,100}(?:priceChange|pointsChange|\/api\/fantasy|eventId|matchId|playerStatistics|rounds\/|settled|calculated).{0,120}/gi)].map(m=>m[0]);
+              const hits=[...body.matchAll(/.{0,100}(?:priceChange|pointsChange|\/api\/fantasy|playerStatistics|eventStatistics|\/events\/|calculated).{0,120}/gi)].map(m=>m[0]);
               console.log('Evidence',script,JSON.stringify([...new Set(hits)].slice(0,60)));
             }catch(e){console.log('Asset error',script,e.message);}
           }
