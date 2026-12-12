@@ -226,13 +226,14 @@ function render(root, d) {
    const namesOf = list => list.map(row => row.name).join(', ');
    const winners = winnersBy(({h}) => h.assets.change);
    const best = winners[0].h.assets.change;
-   card('🏆 Omgång ' + round + ', störst värdeförändring', namesOf(winners),
+   const roundMatches = (d.matches ?? []).filter(m => m.round === round);
+   const roundComplete = roundMatches.length > 0 && roundMatches.every(m => m.score && (m.changedTeams?.length ?? 0) >= 2);
+   card(roundComplete ? '🏆 Omgångens vinnare' : '🏆 Omgångens vinnare hittills', namesOf(winners),
      signed(best), 'Total förändring under omgången', best >= 0 ? 'up' : 'down');
    const leaders = winnersBy(({h}) => h.assets.value);
    const top = leaders[0].h.assets.value;
    const second = [...rows].sort((a,b) => b.h.assets.value - a.h.assets.value)[1];
-   card('👑 Ledare efter omgång ' + round, namesOf(leaders), fmt(top),
-     leaders.length > 1 ? 'Delad ledning' : fmt(top - second.h.assets.value) + ' före tvåan');
+
 
    const chase = 'Jakten på ledaren';
    if (round === 1) {
