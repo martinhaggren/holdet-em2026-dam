@@ -165,12 +165,18 @@ function render(root, d) {
          .filter(p => codes.includes(p.countryCode) && Number.isFinite(p.change) && p.change !== 0).map(p => p.countryCode))];
        const confirmed = match.changedTeams ?? [];
        const parts = [];
-       if (confirmed.length) parts.push('Värdeförändring kopplad till matchen för ' + confirmed.join(' och ') + '.');
        const aggregateOnly = changed.filter(code => !confirmed.includes(code));
+       if (confirmed.length >= 2) {
+         parts.push('Spelarnas värdeförändringar är registrerade för båda landslagen.');
+       } else if (confirmed.length) {
+         parts.push('Spelarnas värdeförändringar är delvis registrerade. Registrerade för ' + confirmed.join(' och ') + '.');
+       } else if (match.score && !aggregateOnly.length) {
+         parts.push('Inväntar spelarnas värdeförändringar.');
+       }
        if (aggregateOnly.length) parts.push('Värdeförändringar finns i omgången för ' + aggregateOnly.join(' och ') + '.');
-       if (confirmed.length < 2) parts.push(multiple
-         ? 'Flera matcher i omgången. Hela fantasyutfallet för just denna match kan inte särskiljas.'
-         : 'Hela fantasyutfallet för matchen är ännu inte verifierat.');
+       if (multiple && confirmed.length < 2) parts.push('Värdeförändringarna redovisas för hela omgången.');
+       if (!multiple && aggregateOnly.length && confirmed.length < 2) parts.push('Värdeförändringarna för matchen är ännu inte verifierade.');
+       note.hidden = parts.length === 0;
        note.textContent = parts.join(' ');
        row.append(note);
      }
