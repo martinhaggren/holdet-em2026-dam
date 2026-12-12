@@ -35,4 +35,20 @@ jobs:
               console.log('Evidence',script,JSON.stringify([...new Set(hits)].slice(0,60)));
             }catch(e){console.log('Asset error',script,e.message);}
           }
+          const base='https://www.holdet.dk/api/fantasy';
+          for(const p of ['/games/634/players/60285/events/50880/fantasy-actions','/games/634/players/60285/events','/events/50880/actions']){
+            try{
+              const {body}=await get(base+p);
+              console.log('API evidence',p,body.slice(0,18000));
+            }catch(e){console.log('API error',p,e.message);}
+          }
+          const {body:source}=await get(scripts.find(s=>s.includes('0-cz5ehrmlepx')));
+          const i=source.indexOf('getEventScoringSummary:');
+          console.log('Summary implementation',source.slice(i,i+600));
+          const endpoint=source.slice(i,i+600).match(/\/games\/\$\{c\}\/events\/\$\{d\}[^\x60]*/)?.[0];
+          if(endpoint){
+            const p=endpoint.replace('${c}','634').replace('${d}','50880');
+            const {body}=await get(base+p);
+            console.log('Summary evidence',p,body.slice(0,24000));
+          }
           JS
