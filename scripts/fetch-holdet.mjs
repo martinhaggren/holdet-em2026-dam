@@ -59,22 +59,11 @@ const matches = schedule.events.map(id => {
     score:reported ? result.join('–') : null, status:event.status, changedTeams:[]};
 });
 
-// Inspect raw event metadata and repeated participants without changing published data.
-for (const round of new Set(matches.map(m => m.round))) {
-  const fixtures = matches.filter(m => m.round === round);
-  const counts = new Map();
-  for (const m of fixtures) for (const id of [m.home,m.away]) if (id != null) counts.set(id,(counts.get(id) ?? 0)+1);
-  console.log('Schedule round evidence', JSON.stringify({round, repeated:[...counts].filter(([,n])=>n>1).map(([id,n])=>({team:countryCodes.get(id),n})), fixtures:fixtures.map(m=>({id:m.id,label:m.label,start:m.start,knownParticipants:!!(m.home&&m.away)}))}));
-}
-console.log('Raw event metadata evidence', JSON.stringify(matches.filter(m=>m.score).slice(-4).map(m=>schedule._embedded.events[m.id])));
-console.log('Schedule link metadata', JSON.stringify(schedule._links ?? {}));
-
 const rounds = new Set(teams.flatMap(team => team.history.map(h => h.round)));
 const latestRound = Math.max(...rounds);
 for (const round of rounds) {
   if (round < 1) continue;
   const { items } = await get('/games/634/rounds/' + round + '/players');
-  if (round === latestRound) console.log('Round player metadata evidence', JSON.stringify(items.slice(0,2)));
   const fixtures = matches.filter(m => m.round === round);
   const matchCounts = new Map();
   for (const match of fixtures) {
@@ -82,24 +71,36 @@ for (const round of rounds) {
       if (id != null) matchCounts.set(id, (matchCounts.get(id) ?? 0) + 1);
     }
   }
-  const changed = new Set(items.filter(p => Number.isFinite(p.priceChange) && p.priceChange !== 0).map(p => p.teamId));
+  // Match summaries must agree with the official round totals for both teams.
+  const byPerson = new Map(items.map(p => [p.personId,p]));
+  const totals = new Map();
+  const invalidTeams = new Set();
   for (const match of fixtures) {
-    const participants = [match.home, match.away].filter(id => id != null);
-    match.roundChangedTeams = participants.filter(id => changed.has(id)).map(id => countryCodes.get(id)).filter(Boolean);
-    match.multipleMatchTeams = participants.filter(id => matchCounts.get(id) > 1).map(id => countryCodes.get(id)).filter(Boolean);
-    if (match.score && fixtures.every(m => m.home && m.away)) {
-      match.changedTeams = participants.filter(id => changed.has(id) && matchCounts.get(id) === 1)
-        .map(id => countryCodes.get(id)).filter(Boolean);
+    match.valuesConfirmed = false;
+    if (!match.score) continue;
+    const {items: scores} = await get('/games/634/events/' + match.id + '/scoring-summary');
+    if (!Array.isArray(scores)) throw new Error('Invalid scoring summary ' + match.id);
+    const seen = new Set();
+    const represented = new Set();
+    for (const p of scores) {
+      const player = byPerson.get(p.personId);
+      if (!player || ![match.home,match.away].includes(player.teamId) || !Number.isFinite(p.score) || seen.has(p.personId)) {
+        for (const id of [match.home,match.away]) invalidTeams.add(id);
+        continue;
+      }
+      seen.add(p.personId);
+      represented.add(player.teamId);
+      totals.set(p.personId,(totals.get(p.personId) ?? 0)+p.score);
     }
+    match.changedTeams = [...represented].map(id=>countryCodes.get(id)).filter(Boolean);
   }
-  if (round === 3) {
-    const target = items.filter(p => ['FRO', 'POL'].includes(countryCodes.get(p.teamId)));
-    console.log('Round 3 FRO/POL API evidence:', JSON.stringify(target.map(p => ({
-      playerId:p.playerId, name:names.get(p.personId), teamId:p.teamId,
-      country:countryCodes.get(p.teamId), price:p.price, priceChange:p.priceChange
-    }))));
-    console.log('Round 3 FRO/POL match evidence:', JSON.stringify(fixtures.filter(m =>
-      [m.home,m.away].some(id => ['FRO','POL'].includes(countryCodes.get(id))))));
+  for (const p of items) {
+    if (!Number.isFinite(p.priceChange) || (totals.get(p.personId) ?? 0) !== p.priceChange) invalidTeams.add(p.teamId);
+  }
+  for (const match of fixtures) {
+    match.valuesConfirmed = Boolean(match.score && match.home && match.away &&
+      match.changedTeams.length === 2 && !invalidTeams.has(match.home) && !invalidTeams.has(match.away));
+    console.log('Match verification',JSON.stringify({id:match.id,round,score:match.score,valuesConfirmed:match.valuesConfirmed}));
   }
   const stats = new Map(items.map(p => [p.playerId, p]));
   if (stats.size !== items.length) throw new Error('Duplicate round player: ' + round);
@@ -135,7 +136,7 @@ if (process.env.GITHUB_STEP_SUMMARY) {
   });
   const lines = recent.map(match => [
     match.id, match.label, match.status ?? 'saknas', match.score ?? 'saknas',
-    match.changedTeams.join(', ') || 'ingen säkert kopplad'
+    match.valuesConfirmed ? 'verifierad' : 'inväntar'
   ].join(' | '));
   await appendFile(process.env.GITHUB_STEP_SUMMARY, [
     '### Holdets uppgifter för matcher med avkast senaste dygnet',
