@@ -96,7 +96,8 @@ let main = document.querySelector('main');
 const template = main.cloneNode(true);
 function render(root, d) {
  const el = id => root.querySelector('#' + id);
- const teams=d.teams.map(t=>({...t,last:t.history.at(-1),name:names[t.id]||String(t.id)})).sort((a,b)=>b.last.assets.value-a.last.assets.value);
+ const activeRound = roundState(d.matches ?? [], Math.max(...d.teams.flatMap(t=>t.history.map(h=>h.round)))).current;
+ const teams=d.teams.map(t=>({...t,history:t.history.filter(h=>h.round<=activeRound)})).map(t=>({...t,last:t.history.at(-1),name:names[t.id]||String(t.id)})).sort((a,b)=>b.last.assets.value-a.last.assets.value);
  const leader=teams[0].last.assets.value;
  for(const [i,t] of teams.entries()){
  const row=document.createElement('div');row.className='team';
@@ -111,7 +112,7 @@ function render(root, d) {
  teams.forEach((t,i)=>{svg+='<polyline fill="none" stroke="'+colors[i]+'" stroke-width="3" points="'+chartHistory(t).map(h=>x(h.round)+','+y(h.assets.value)).join(' ')+'"/>';for(const h of chartHistory(t))svg+='<circle cx="'+x(h.round)+'" cy="'+y(h.assets.value)+'" r="4" fill="'+colors[i]+'"/>';const l=document.createElement('span');l.style.color=colors[i];l.textContent=t.name;el('legend').append(l);});el('chart').innerHTML=svg+'</svg>';
  const select=el('round');
  const current = roundState(d.matches ?? [], rounds.at(-1)).current;
- for(const r of [...new Set([...rounds,current])].sort((a,b)=>b-a)){const o=document.createElement('option');o.value=r;o.textContent='Omgång '+r;select.append(o);}
+ for(const r of [...new Set([...rounds,current,...(d.matches ?? []).map(m=>m.round).filter(Number.isInteger)])].sort((a,b)=>b-a)){const o=document.createElement('option');o.value=r;o.textContent='Omgång '+r;select.append(o);}
  function connectButtons(input, group) {
    for (const option of input.options) {
      const button = document.createElement('button');
@@ -185,6 +186,14 @@ function render(root, d) {
  }
  function labelRound() {
    showFixtures();
+   const selected = Number(select.value);
+   const future = selected > roundState(d.matches ?? [], rounds.at(-1)).current;
+   for (const id of ['analysis','roundstats','player-stats','highlights']) {
+     const section = el(id).closest('section');
+     section.hidden = future;
+     section.style.display = future ? 'none' : '';
+   }
+   if (future) el('fixtures').closest('details').open = true;
    for (const label of root.querySelectorAll('.selected-round')) label.textContent = 'Omgång ' + select.value;
  }
  select.addEventListener('change', labelRound);
