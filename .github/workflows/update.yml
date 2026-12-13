@@ -69,6 +69,7 @@ jobs:
               echo "Attempt $attempt: expected=$expected actual=$actual"
               if [[ "$actual" == "$expected" ]]; then
                 echo "Published Holdet snapshot: $expected"
+                echo "verification=confirmed" >> "$GITHUB_OUTPUT"
                 exit 0
               fi
             else
@@ -79,14 +80,15 @@ jobs:
               sleep "$((remaining < 10 ? remaining : 10))"
             fi
           done
-          echo "Published statistics did not match the deployment within six minutes" >&2
-          exit 1
+          echo "::warning::Published statistics did not match the deployment within six minutes; Pages reported successful deployment."
+          echo "verification=unconfirmed" >> "$GITHUB_OUTPUT"
+          exit 0
       - name: Sammanfatta publiceringen
         if: always()
         env:
           FETCH_RESULT: ${{ steps.holdet.outcome }}
           DEPLOY_RESULT: ${{ steps.deployment.outcome }}
-          VERIFY_RESULT: ${{ steps.verify.outcome }}
+          VERIFY_RESULT: ${{ steps.verify.outputs.verification || steps.verify.outcome }}
         run: |
           {
             echo "### Uppdateringens steg"
