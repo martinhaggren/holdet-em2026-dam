@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url || steps.deployment_final.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -53,6 +53,37 @@ jobs:
           exit 1
       - uses: actions/deploy-pages@v4
         id: deployment
+        continue-on-error: true
+        with:
+          timeout: 420000
+      - name: Wait before second deployment attempt
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 30
+      - uses: actions/deploy-pages@v4
+        id: deployment_retry
+        if: steps.deployment.outcome == 'failure'
+        continue-on-error: true
+        with:
+          timeout: 420000
+      - name: Wait before third deployment attempt
+        if: steps.deployment_retry.outcome == 'failure'
+        run: sleep 30
+      - uses: actions/deploy-pages@v4
+        id: deployment_final
+        if: steps.deployment_retry.outcome == 'failure'
+        with:
+          timeout: 420000
+      - name: Confirm deployment succeeded
+        id: deployment_result
+        env:
+          FIRST: ${{ steps.deployment.outcome }}
+          SECOND: ${{ steps.deployment_retry.outcome }}
+          THIRD: ${{ steps.deployment_final.outcome }}
+        run: |
+          echo "Deployment attempts: $FIRST, $SECOND, $THIRD"
+          if [[ "$FIRST" != success && "$SECOND" != success && "$THIRD" != success ]]; then
+            exit 1
+          fi
       - name: Verify the published snapshot
         id: verify
         run: |
@@ -87,7 +118,7 @@ jobs:
         if: always()
         env:
           FETCH_RESULT: ${{ steps.holdet.outcome }}
-          DEPLOY_RESULT: ${{ steps.deployment.outcome }}
+          DEPLOY_RESULT: ${{ steps.deployment_result.outcome == 'success' && 'success' || steps.deployment_final.outcome == 'failure' && 'failure' || steps.deployment_result.outcome }}
           VERIFY_RESULT: ${{ steps.verify.outputs.verification || steps.verify.outcome }}
         run: |
           {
